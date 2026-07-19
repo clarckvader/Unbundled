@@ -1,0 +1,56 @@
+use anchor_lang::prelude::*;
+
+use crate::constants::*;
+use crate::error::ErrorCode;
+use crate::state::{validate_recipients, RecipientInput, ResourcePDA};
+
+#[derive(Accounts)]
+#[instruction(slug: String)]
+pub struct RegisterResource<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+
+    #[account(
+        init,
+        payer = owner,
+        space = 8 + ResourcePDA::INIT_SPACE,
+        seeds = [RESOURCE_SEED, owner.key().as_ref(), slug.as_bytes()],
+        bump,
+    )]
+    pub resource: Account<'info, ResourcePDA>,
+
+    pub system_program: Program<'info, System>,
+}
+
+pub(crate) fn handler(
+    ctx: Context<RegisterResource>,
+    slug: String,
+    mint: Pubkey,
+    price: u64,
+    recipients: Vec<RecipientInput>,
+) -> Result<()> {
+    require!(
+        !slug.is_empty() && slug.len() <= MAX_SLUG_LEN,
+        ErrorCode::InvalidSlugLength
+    );
+    require!(price > 0, ErrorCode::InvalidPrice);
+
+    let (fixed_recipients, recipient_count) = validate_recipients(&recipients)?;
+
+    let clock = Clock::get()?;
+    let resource = &mut ctx.accounts.resource;
+    resource.owner = ctx.accounts.owner.key();
+    resource.slug = slug;
+    resource.mint = mint;
+    resource.price = price;
+    resource.recipients = fixed_recipients;
+    resource.recipient_count = recipient_count;
+    resource.active = true;
+    resource.total_revenue = 0;
+    resource.total_purchases = 0;
+    resource.created_at = clock.unix_timestamp;
+    resource.updated_at = clock.unix_timestamp;
+    resource.bump = ctx.bumps.resource;
+
+    Ok(())
+}

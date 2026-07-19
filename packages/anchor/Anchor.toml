@@ -8,6 +8,9 @@ skip-lint = false
 [programs.localnet]
 x402_solana = "3AxNSzRxMNrdWARCFyCm5Tq2jzYV5KJdMuFSBGVyQACY"
 
+[programs.devnet]
+x402_solana = "3AxNSzRxMNrdWARCFyCm5Tq2jzYV5KJdMuFSBGVyQACY"
+
 [provider]
 cluster = "localnet"
 wallet = "~/.config/solana/id.json"

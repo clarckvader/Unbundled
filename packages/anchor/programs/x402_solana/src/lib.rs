@@ -15,7 +15,28 @@ declare_id!("3AxNSzRxMNrdWARCFyCm5Tq2jzYV5KJdMuFSBGVyQACY");
 pub mod x402_solana {
     use super::*;
 
-    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
-        initialize::handler(ctx)
+    pub fn register_resource(
+        ctx: Context<RegisterResource>,
+        slug: String,
+        mint: Pubkey,
+        price: u64,
+        recipients: Vec<RecipientInput>,
+    ) -> Result<()> {
+        register_resource::handler(ctx, slug, mint, price, recipients)
+    }
+
+    pub fn update_resource(
+        ctx: Context<UpdateResource>,
+        new_price: Option<u64>,
+        new_recipients: Option<Vec<RecipientInput>>,
+        new_active: Option<bool>,
+    ) -> Result<()> {
+        update_resource::handler(ctx, new_price, new_recipients, new_active)
+    }
+
+    pub fn purchase_resource<'info>(
+        ctx: Context<'info, PurchaseResource<'info>>,
+    ) -> Result<()> {
+        purchase_resource::handler(ctx)
     }
 }
