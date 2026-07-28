@@ -1,99 +1,18 @@
 mod common;
 
 use anchor_lang::{
-    prelude::Pubkey,
-    solana_program::instruction::{AccountMeta, Instruction},
-    AccountDeserialize, InstructionData, ToAccountMetas,
+    prelude::Pubkey, solana_program::instruction::Instruction, AccountDeserialize, InstructionData,
+    ToAccountMetas,
 };
-use litesvm_token::{get_spl_account, spl_token::state::Account as SplTokenAccount, CreateAccount, CreateMint, MintTo};
+use litesvm_token::CreateAccount;
 use solana_keypair::Keypair;
 use solana_signer::Signer;
-use x402_solana::{RecipientInput, ReceiptPDA, ResourcePDA, RECEIPT_SEED};
+use x402_solana::{RecipientInput, ReceiptPDA, ResourcePDA, ACCOUNT_VERSION, PERPETUAL_ACCESS};
 
-use common::{register_resource, send_ix, setup};
-
-const TOKEN_PROGRAM_ID: Pubkey = anchor_spl::token::ID;
-
-struct TokenSetup {
-    mint: Pubkey,
-    buyer: Keypair,
-    buyer_token_account: Pubkey,
-    treasury_token_account: Pubkey,
-}
-
-fn setup_token_world(svm: &mut litesvm::LiteSVM, payer: &Keypair, buyer_balance: u64) -> TokenSetup {
-    let mint_authority = Keypair::new();
-    let mint = CreateMint::new(svm, payer)
-        .authority(&mint_authority.pubkey())
-        .send()
-        .unwrap();
-
-    let buyer = Keypair::new();
-    svm.airdrop(&buyer.pubkey(), 10_000_000_000).unwrap();
-
-    let buyer_token_account = CreateAccount::new(svm, payer, &mint)
-        .owner(&buyer.pubkey())
-        .send()
-        .unwrap();
-    MintTo::new(svm, payer, &mint, &buyer_token_account, buyer_balance)
-        .owner(&mint_authority)
-        .send()
-        .unwrap();
-
-    let treasury_token_account = CreateAccount::new(svm, payer, &mint)
-        .owner(&x402_solana::TREASURY)
-        .send()
-        .unwrap();
-
-    TokenSetup {
-        mint,
-        buyer,
-        buyer_token_account,
-        treasury_token_account,
-    }
-}
-
-fn purchase_ix(
-    resource_pda: Pubkey,
-    world: &TokenSetup,
-    receipt_pda: Pubkey,
-    recipient_token_accounts: &[Pubkey],
-) -> Instruction {
-    let program_id = x402_solana::id();
-    let mut accounts = x402_solana::accounts::PurchaseResource {
-        buyer: world.buyer.pubkey(),
-        resource: resource_pda,
-        receipt: receipt_pda,
-        buyer_token_account: world.buyer_token_account,
-        treasury_token_account: world.treasury_token_account,
-        token_program: TOKEN_PROGRAM_ID,
-        system_program: anchor_lang::solana_program::system_program::ID,
-    }
-    .to_account_metas(None);
-
-    for recipient_ata in recipient_token_accounts {
-        accounts.push(AccountMeta::new(*recipient_ata, false));
-    }
-
-    Instruction::new_with_bytes(
-        program_id,
-        &x402_solana::instruction::PurchaseResource {}.data(),
-        accounts,
-    )
-}
-
-fn receipt_pda_for(resource_pda: Pubkey, buyer: Pubkey) -> Pubkey {
-    Pubkey::find_program_address(
-        &[RECEIPT_SEED, resource_pda.as_ref(), buyer.as_ref()],
-        &x402_solana::id(),
-    )
-    .0
-}
-
-fn balance_of(svm: &litesvm::LiteSVM, token_account: Pubkey) -> u64 {
-    let account: SplTokenAccount = get_spl_account(svm, &token_account).unwrap();
-    account.amount
-}
+use common::{
+    balance_of, purchase_ix, receipt_pda_for, register_resource, register_resource_with_duration,
+    send_ix, setup, setup_token_world, unix_timestamp,
+};
 
 #[test]
 fn test_purchase_resource_happy_path() {
@@ -155,6 +74,53 @@ fn test_purchase_resource_happy_path() {
     assert_eq!(receipt.resource, registered);
     assert_eq!(receipt.buyer, world.buyer.pubkey());
     assert_eq!(receipt.amount_paid, price);
+    assert_eq!(receipt.renewals, 0);
+    assert_eq!(receipt.paid_at, receipt.last_paid_at);
+    assert_eq!(receipt.version, ACCOUNT_VERSION);
+    // El recurso se registró sin duración, así que el acceso es perpetuo.
+    assert_eq!(receipt.expires_at, PERPETUAL_ACCESS);
+}
+
+#[test]
+fn test_purchase_resource_sets_expiry_from_access_duration() {
+    let (mut svm, payer) = setup();
+    let price: u64 = 1_000_000;
+    let world = setup_token_world(&mut svm, &payer, price * 10);
+
+    let owner = Keypair::new();
+    svm.airdrop(&owner.pubkey(), 10_000_000_000).unwrap();
+
+    let recipient = Keypair::new();
+    let recipient_ata = CreateAccount::new(&mut svm, &payer, &world.mint)
+        .owner(&recipient.pubkey())
+        .send()
+        .unwrap();
+
+    const THIRTY_DAYS: i64 = 30 * 24 * 60 * 60;
+    let registered = register_resource_with_duration(
+        &mut svm,
+        &owner,
+        "monthly-api",
+        world.mint,
+        price,
+        THIRTY_DAYS,
+        vec![RecipientInput { wallet: recipient.pubkey(), basis_points: 10_000 }],
+    );
+
+    let receipt_pda = receipt_pda_for(registered, world.buyer.pubkey());
+    let ix = purchase_ix(registered, &world, receipt_pda, &[recipient_ata]);
+    send_ix(&mut svm, ix, &world.buyer, &[]).expect("purchase should succeed");
+
+    let now = unix_timestamp(&svm);
+    let receipt_account = svm.get_account(&receipt_pda).unwrap();
+    let receipt = ReceiptPDA::try_deserialize(&mut receipt_account.data.as_slice()).unwrap();
+    assert_eq!(receipt.expires_at, now + THIRTY_DAYS);
+    assert_eq!(receipt.renewals, 0);
+
+    let resource_account = svm.get_account(&registered).unwrap();
+    let resource = ResourcePDA::try_deserialize(&mut resource_account.data.as_slice()).unwrap();
+    assert_eq!(resource.access_duration, THIRTY_DAYS);
+    assert_eq!(resource.total_renewals, 0);
 }
 
 #[test]
@@ -243,6 +209,7 @@ fn test_purchase_resource_fails_when_inactive() {
             new_recipients: None,
             new_active: Some(false),
             new_endpoint_url: None,
+            new_access_duration: None,
         }
         .data(),
         x402_solana::accounts::UpdateResource {

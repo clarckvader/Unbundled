@@ -15,6 +15,14 @@ export const X402ConfigSchema = z.object({
   rpcUrl: z.string().url("rpcUrl must be a valid URL").optional(),
   facilitatorUrl: z.string().url("facilitatorUrl must be a valid URL").optional(),
   persistReceipt: z.boolean().default(true),
+  /**
+   * Tolerancia, en segundos, entre el reloj de este servidor y el de la cadena
+   * (que es el que escribió `expires_at` en el `ReceiptPDA`) al decidir si un
+   * acceso venció. Sin margen, un servidor con el reloj adelantado rechaza
+   * accesos que on-chain siguen vigentes. Bajarlo a 0 solo tiene sentido en
+   * demos con duraciones de segundos.
+   */
+  clockSkewGraceSeconds: z.number().int().min(0).default(120),
 });
 
 export type X402Config = z.infer<typeof X402ConfigSchema>;

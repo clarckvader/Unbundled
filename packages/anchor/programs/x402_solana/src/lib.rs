@@ -1,6 +1,7 @@
 pub mod constants;
 pub mod error;
 pub mod instructions;
+pub mod payment;
 pub mod state;
 
 use anchor_lang::prelude::*;
@@ -20,10 +21,19 @@ pub mod x402_solana {
         slug: String,
         mint: Pubkey,
         price: u64,
+        access_duration: i64,
         recipients: Vec<RecipientInput>,
         endpoint_url: String,
     ) -> Result<()> {
-        register_resource::handler(ctx, slug, mint, price, recipients, endpoint_url)
+        register_resource::handler(
+            ctx,
+            slug,
+            mint,
+            price,
+            access_duration,
+            recipients,
+            endpoint_url,
+        )
     }
 
     pub fn update_resource(
@@ -32,13 +42,25 @@ pub mod x402_solana {
         new_recipients: Option<Vec<RecipientInput>>,
         new_active: Option<bool>,
         new_endpoint_url: Option<String>,
+        new_access_duration: Option<i64>,
     ) -> Result<()> {
-        update_resource::handler(ctx, new_price, new_recipients, new_active, new_endpoint_url)
+        update_resource::handler(
+            ctx,
+            new_price,
+            new_recipients,
+            new_active,
+            new_endpoint_url,
+            new_access_duration,
+        )
     }
 
     pub fn purchase_resource<'info>(
         ctx: Context<'info, PurchaseResource<'info>>,
     ) -> Result<()> {
         purchase_resource::handler(ctx)
+    }
+
+    pub fn renew_access<'info>(ctx: Context<'info, RenewAccess<'info>>) -> Result<()> {
+        renew_access::handler(ctx)
     }
 }

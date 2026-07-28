@@ -19,9 +19,11 @@ import {
 import {
   parsePurchaseResourceInstruction,
   parseRegisterResourceInstruction,
+  parseRenewAccessInstruction,
   parseUpdateResourceInstruction,
   type ParsedPurchaseResourceInstruction,
   type ParsedRegisterResourceInstruction,
+  type ParsedRenewAccessInstruction,
   type ParsedUpdateResourceInstruction,
 } from "../instructions";
 
@@ -67,6 +69,7 @@ export function identifyX402SolanaAccount(
 export enum X402SolanaInstruction {
   PurchaseResource,
   RegisterResource,
+  RenewAccess,
   UpdateResource,
 }
 
@@ -100,6 +103,17 @@ export function identifyX402SolanaInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([108, 62, 17, 200, 135, 248, 90, 179]),
+      ),
+      0,
+    )
+  ) {
+    return X402SolanaInstruction.RenewAccess;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([240, 208, 156, 86, 230, 216, 1, 100]),
       ),
       0,
@@ -122,6 +136,9 @@ export type ParsedX402SolanaInstruction<
       instructionType: X402SolanaInstruction.RegisterResource;
     } & ParsedRegisterResourceInstruction<TProgram>)
   | ({
+      instructionType: X402SolanaInstruction.RenewAccess;
+    } & ParsedRenewAccessInstruction<TProgram>)
+  | ({
       instructionType: X402SolanaInstruction.UpdateResource;
     } & ParsedUpdateResourceInstruction<TProgram>);
 
@@ -142,6 +159,13 @@ export function parseX402SolanaInstruction<TProgram extends string>(
       return {
         instructionType: X402SolanaInstruction.RegisterResource,
         ...parseRegisterResourceInstruction(instruction),
+      };
+    }
+    case X402SolanaInstruction.RenewAccess: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: X402SolanaInstruction.RenewAccess,
+        ...parseRenewAccessInstruction(instruction),
       };
     }
     case X402SolanaInstruction.UpdateResource: {

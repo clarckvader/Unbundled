@@ -82,6 +82,24 @@ export type ResourcePDA = {
   updatedAt: bigint;
   bump: number;
   endpointUrl: string;
+  /**
+   * Duración del acceso en segundos. `0` = perpetuo (el acceso no vence
+   * nunca, comportamiento original del programa). Cambiarlo no afecta a los
+   * `ReceiptPDA` ya emitidos: cada recibo conserva su propio `expires_at`.
+   */
+  accessDuration: bigint;
+  /**
+   * Renovaciones cobradas. Separado de `total_purchases`, que cuenta
+   * compradores únicos (un buyer solo puede tener un recibo por recurso).
+   */
+  totalRenewals: bigint;
+  version: number;
+  /**
+   * Espacio reservado para no romper la compatibilidad binaria en el próximo
+   * cambio de campos (Anchor no hace `realloc` fuera de `init`). Barato acá:
+   * se paga una vez por recurso.
+   */
+  reserved: ReadonlyUint8Array;
 };
 
 export type ResourcePDAArgs = {
@@ -98,6 +116,24 @@ export type ResourcePDAArgs = {
   updatedAt: number | bigint;
   bump: number;
   endpointUrl: string;
+  /**
+   * Duración del acceso en segundos. `0` = perpetuo (el acceso no vence
+   * nunca, comportamiento original del programa). Cambiarlo no afecta a los
+   * `ReceiptPDA` ya emitidos: cada recibo conserva su propio `expires_at`.
+   */
+  accessDuration: number | bigint;
+  /**
+   * Renovaciones cobradas. Separado de `total_purchases`, que cuenta
+   * compradores únicos (un buyer solo puede tener un recibo por recurso).
+   */
+  totalRenewals: number | bigint;
+  version: number;
+  /**
+   * Espacio reservado para no romper la compatibilidad binaria en el próximo
+   * cambio de campos (Anchor no hace `realloc` fuera de `init`). Barato acá:
+   * se paga una vez por recurso.
+   */
+  reserved: ReadonlyUint8Array;
 };
 
 /** Gets the encoder for {@link ResourcePDAArgs} account data. */
@@ -118,6 +154,10 @@ export function getResourcePDAEncoder(): Encoder<ResourcePDAArgs> {
       ["updatedAt", getI64Encoder()],
       ["bump", getU8Encoder()],
       ["endpointUrl", addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())],
+      ["accessDuration", getI64Encoder()],
+      ["totalRenewals", getU64Encoder()],
+      ["version", getU8Encoder()],
+      ["reserved", fixEncoderSize(getBytesEncoder(), 128)],
     ]),
     (value) => ({ ...value, discriminator: RESOURCE_P_D_A_DISCRIMINATOR }),
   );
@@ -140,6 +180,10 @@ export function getResourcePDADecoder(): Decoder<ResourcePDA> {
     ["updatedAt", getI64Decoder()],
     ["bump", getU8Decoder()],
     ["endpointUrl", addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
+    ["accessDuration", getI64Decoder()],
+    ["totalRenewals", getU64Decoder()],
+    ["version", getU8Decoder()],
+    ["reserved", fixDecoderSize(getBytesDecoder(), 128)],
   ]);
 }
 

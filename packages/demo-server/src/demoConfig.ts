@@ -9,6 +9,8 @@ export interface DemoConfig {
   owner: string;
   resourceSlug: string;
   mint: string;
+  /** Segundos de acceso que otorga cada compra/renovación del recurso demo. */
+  accessDuration: number;
   buyerKeypairPath: string;
   recipientKeypairPath: string;
 }

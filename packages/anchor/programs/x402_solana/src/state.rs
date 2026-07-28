@@ -1,6 +1,8 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{MAX_BASIS_POINTS, MAX_RECIPIENTS};
+use crate::constants::{
+    MAX_BASIS_POINTS, MAX_RECIPIENTS, RECEIPT_RESERVED_BYTES, RESOURCE_RESERVED_BYTES,
+};
 use crate::error::ErrorCode;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, InitSpace)]
@@ -9,6 +11,13 @@ pub struct Recipient {
     pub basis_points: u16,
 }
 
+/// IMPORTANTE: `owner` tiene que seguir siendo el primer campo (offset 8, justo
+/// después del discriminador). El dashboard descubre los recursos de un publisher
+/// con `getProgramAccounts` + `memcmp` en offset 8; meter cualquier campo antes
+/// rompe ese filtro en silencio. Campos nuevos van siempre al final.
+///
+/// `slug` es un `String` de longitud variable, así que todos los offsets
+/// posteriores ya son variables — offset 8 es el único filtro `memcmp` confiable.
 #[account]
 #[derive(InitSpace)]
 pub struct ResourcePDA {
@@ -27,6 +36,18 @@ pub struct ResourcePDA {
     pub bump: u8,
     #[max_len(crate::constants::MAX_ENDPOINT_URL_LEN)]
     pub endpoint_url: String,
+    /// Duración del acceso en segundos. `0` = perpetuo (el acceso no vence
+    /// nunca, comportamiento original del programa). Cambiarlo no afecta a los
+    /// `ReceiptPDA` ya emitidos: cada recibo conserva su propio `expires_at`.
+    pub access_duration: i64,
+    /// Renovaciones cobradas. Separado de `total_purchases`, que cuenta
+    /// compradores únicos (un buyer solo puede tener un recibo por recurso).
+    pub total_renewals: u64,
+    pub version: u8,
+    /// Espacio reservado para no romper la compatibilidad binaria en el próximo
+    /// cambio de campos (Anchor no hace `realloc` fuera de `init`). Barato acá:
+    /// se paga una vez por recurso.
+    pub reserved: [u8; RESOURCE_RESERVED_BYTES],
 }
 
 #[account]
@@ -34,9 +55,20 @@ pub struct ResourcePDA {
 pub struct ReceiptPDA {
     pub resource: Pubkey,
     pub buyer: Pubkey,
+    /// Acumulado de todo lo pagado por este recibo (compra inicial + renovaciones).
     pub amount_paid: u64,
+    /// Primer pago. No se toca en las renovaciones.
     pub paid_at: i64,
     pub bump: u8,
+    /// Timestamp unix en el que vence el acceso. `0` = perpetuo.
+    pub expires_at: i64,
+    pub last_paid_at: i64,
+    pub renewals: u32,
+    pub version: u8,
+    /// Reservado, deliberadamente chico: el rent del recibo se paga en cada
+    /// compra de cada comprador, así que cada byte acá se multiplica por todas
+    /// las compras que ocurran en la vida del protocolo.
+    pub reserved: [u8; RECEIPT_RESERVED_BYTES],
 }
 
 /// Args planos de instruction para un recipient. Separado de `Recipient` porque

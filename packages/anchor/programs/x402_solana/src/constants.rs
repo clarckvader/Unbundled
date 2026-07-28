@@ -19,3 +19,23 @@ pub const TREASURY: Pubkey = pubkey!("FyUySeMqYMXLyJTKiaK1iVdM2d5qbPdafZ68AsRHRb
 
 /// Fee protocolario: 250 bps (2.5%) descontado antes de repartir entre recipients.
 pub const PROTOCOL_FEE_BPS: u16 = 250;
+
+/// Versión del layout de `ResourcePDA`/`ReceiptPDA`. Se escribe en cada cuenta
+/// nueva para poder distinguir layouts si en el futuro hay migración.
+pub const ACCOUNT_VERSION: u8 = 1;
+
+/// Padding de `ResourcePDA`. Generoso: el rent se paga una sola vez por recurso.
+pub const RESOURCE_RESERVED_BYTES: usize = 128;
+
+/// Padding de `ReceiptPDA`. Deliberadamente chico: el rent del recibo lo paga
+/// cada comprador en cada compra, así que cada byte se multiplica por todas las
+/// compras del protocolo.
+pub const RECEIPT_RESERVED_BYTES: usize = 24;
+
+/// Tope de `access_duration` (100 años en segundos). Evita que un publisher
+/// setee una duración tan grande que `expires_at` desborde `i64` al sumarla
+/// repetidamente en las renovaciones.
+pub const MAX_ACCESS_DURATION: i64 = 100 * 365 * 24 * 60 * 60;
+
+/// `access_duration == 0` significa acceso perpetuo (el recibo no vence).
+pub const PERPETUAL_ACCESS: i64 = 0;

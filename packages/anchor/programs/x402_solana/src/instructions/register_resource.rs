@@ -27,6 +27,7 @@ pub(crate) fn handler(
     slug: String,
     mint: Pubkey,
     price: u64,
+    access_duration: i64,
     recipients: Vec<RecipientInput>,
     endpoint_url: String,
 ) -> Result<()> {
@@ -35,6 +36,10 @@ pub(crate) fn handler(
         ErrorCode::InvalidSlugLength
     );
     require!(price > 0, ErrorCode::InvalidPrice);
+    require!(
+        (PERPETUAL_ACCESS..=MAX_ACCESS_DURATION).contains(&access_duration),
+        ErrorCode::InvalidAccessDuration
+    );
     require!(
         endpoint_url.len() <= MAX_ENDPOINT_URL_LEN,
         ErrorCode::EndpointUrlTooLong
@@ -57,6 +62,10 @@ pub(crate) fn handler(
     resource.updated_at = clock.unix_timestamp;
     resource.bump = ctx.bumps.resource;
     resource.endpoint_url = endpoint_url;
+    resource.access_duration = access_duration;
+    resource.total_renewals = 0;
+    resource.version = ACCOUNT_VERSION;
+    resource.reserved = [0u8; RESOURCE_RESERVED_BYTES];
 
     Ok(())
 }

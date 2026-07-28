@@ -23,6 +23,8 @@ import {
   getI64Encoder,
   getStructDecoder,
   getStructEncoder,
+  getU32Decoder,
+  getU32Encoder,
   getU64Decoder,
   getU64Encoder,
   getU8Decoder,
@@ -55,17 +57,43 @@ export type ReceiptPDA = {
   discriminator: ReadonlyUint8Array;
   resource: Address;
   buyer: Address;
+  /** Acumulado de todo lo pagado por este recibo (compra inicial + renovaciones). */
   amountPaid: bigint;
+  /** Primer pago. No se toca en las renovaciones. */
   paidAt: bigint;
   bump: number;
+  /** Timestamp unix en el que vence el acceso. `0` = perpetuo. */
+  expiresAt: bigint;
+  lastPaidAt: bigint;
+  renewals: number;
+  version: number;
+  /**
+   * Reservado, deliberadamente chico: el rent del recibo se paga en cada
+   * compra de cada comprador, así que cada byte acá se multiplica por todas
+   * las compras que ocurran en la vida del protocolo.
+   */
+  reserved: ReadonlyUint8Array;
 };
 
 export type ReceiptPDAArgs = {
   resource: Address;
   buyer: Address;
+  /** Acumulado de todo lo pagado por este recibo (compra inicial + renovaciones). */
   amountPaid: number | bigint;
+  /** Primer pago. No se toca en las renovaciones. */
   paidAt: number | bigint;
   bump: number;
+  /** Timestamp unix en el que vence el acceso. `0` = perpetuo. */
+  expiresAt: number | bigint;
+  lastPaidAt: number | bigint;
+  renewals: number;
+  version: number;
+  /**
+   * Reservado, deliberadamente chico: el rent del recibo se paga en cada
+   * compra de cada comprador, así que cada byte acá se multiplica por todas
+   * las compras que ocurran en la vida del protocolo.
+   */
+  reserved: ReadonlyUint8Array;
 };
 
 /** Gets the encoder for {@link ReceiptPDAArgs} account data. */
@@ -78,6 +106,11 @@ export function getReceiptPDAEncoder(): FixedSizeEncoder<ReceiptPDAArgs> {
       ["amountPaid", getU64Encoder()],
       ["paidAt", getI64Encoder()],
       ["bump", getU8Encoder()],
+      ["expiresAt", getI64Encoder()],
+      ["lastPaidAt", getI64Encoder()],
+      ["renewals", getU32Encoder()],
+      ["version", getU8Encoder()],
+      ["reserved", fixEncoderSize(getBytesEncoder(), 24)],
     ]),
     (value) => ({ ...value, discriminator: RECEIPT_P_D_A_DISCRIMINATOR }),
   );
@@ -92,6 +125,11 @@ export function getReceiptPDADecoder(): FixedSizeDecoder<ReceiptPDA> {
     ["amountPaid", getU64Decoder()],
     ["paidAt", getI64Decoder()],
     ["bump", getU8Decoder()],
+    ["expiresAt", getI64Decoder()],
+    ["lastPaidAt", getI64Decoder()],
+    ["renewals", getU32Decoder()],
+    ["version", getU8Decoder()],
+    ["reserved", fixDecoderSize(getBytesDecoder(), 24)],
   ]);
 }
 
@@ -157,5 +195,5 @@ export async function fetchAllMaybeReceiptPDA(
 }
 
 export function getReceiptPDASize(): number {
-  return 89;
+  return 134;
 }

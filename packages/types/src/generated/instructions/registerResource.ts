@@ -18,6 +18,8 @@ import {
   getArrayEncoder,
   getBytesDecoder,
   getBytesEncoder,
+  getI64Decoder,
+  getI64Encoder,
   getStructDecoder,
   getStructEncoder,
   getU32Decoder,
@@ -97,6 +99,7 @@ export type RegisterResourceInstructionData = {
   slug: string;
   mint: Address;
   price: bigint;
+  accessDuration: bigint;
   recipients: Array<RecipientInput>;
   endpointUrl: string;
 };
@@ -105,6 +108,7 @@ export type RegisterResourceInstructionDataArgs = {
   slug: string;
   mint: Address;
   price: number | bigint;
+  accessDuration: number | bigint;
   recipients: Array<RecipientInputArgs>;
   endpointUrl: string;
 };
@@ -116,6 +120,7 @@ export function getRegisterResourceInstructionDataEncoder(): Encoder<RegisterRes
       ["slug", addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())],
       ["mint", getAddressEncoder()],
       ["price", getU64Encoder()],
+      ["accessDuration", getI64Encoder()],
       ["recipients", getArrayEncoder(getRecipientInputEncoder())],
       ["endpointUrl", addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())],
     ]),
@@ -129,6 +134,7 @@ export function getRegisterResourceInstructionDataDecoder(): Decoder<RegisterRes
     ["slug", addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
     ["mint", getAddressDecoder()],
     ["price", getU64Decoder()],
+    ["accessDuration", getI64Decoder()],
     ["recipients", getArrayDecoder(getRecipientInputDecoder())],
     ["endpointUrl", addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
   ]);
@@ -155,6 +161,7 @@ export type RegisterResourceAsyncInput<
   slug: RegisterResourceInstructionDataArgs["slug"];
   mint: RegisterResourceInstructionDataArgs["mint"];
   price: RegisterResourceInstructionDataArgs["price"];
+  accessDuration: RegisterResourceInstructionDataArgs["accessDuration"];
   recipients: RegisterResourceInstructionDataArgs["recipients"];
   endpointUrl: RegisterResourceInstructionDataArgs["endpointUrl"];
 };
@@ -238,6 +245,7 @@ export type RegisterResourceInput<
   slug: RegisterResourceInstructionDataArgs["slug"];
   mint: RegisterResourceInstructionDataArgs["mint"];
   price: RegisterResourceInstructionDataArgs["price"];
+  accessDuration: RegisterResourceInstructionDataArgs["accessDuration"];
   recipients: RegisterResourceInstructionDataArgs["recipients"];
   endpointUrl: RegisterResourceInstructionDataArgs["endpointUrl"];
 };

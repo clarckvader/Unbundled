@@ -18,6 +18,8 @@ import {
   getBooleanEncoder,
   getBytesDecoder,
   getBytesEncoder,
+  getI64Decoder,
+  getI64Encoder,
   getOptionDecoder,
   getOptionEncoder,
   getStructDecoder,
@@ -90,6 +92,7 @@ export type UpdateResourceInstructionData = {
   newRecipients: Option<Array<RecipientInput>>;
   newActive: Option<boolean>;
   newEndpointUrl: Option<string>;
+  newAccessDuration: Option<bigint>;
 };
 
 export type UpdateResourceInstructionDataArgs = {
@@ -97,6 +100,7 @@ export type UpdateResourceInstructionDataArgs = {
   newRecipients: OptionOrNullable<Array<RecipientInputArgs>>;
   newActive: OptionOrNullable<boolean>;
   newEndpointUrl: OptionOrNullable<string>;
+  newAccessDuration: OptionOrNullable<number | bigint>;
 };
 
 export function getUpdateResourceInstructionDataEncoder(): Encoder<UpdateResourceInstructionDataArgs> {
@@ -115,6 +119,7 @@ export function getUpdateResourceInstructionDataEncoder(): Encoder<UpdateResourc
           addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder()),
         ),
       ],
+      ["newAccessDuration", getOptionEncoder(getI64Encoder())],
     ]),
     (value) => ({ ...value, discriminator: UPDATE_RESOURCE_DISCRIMINATOR }),
   );
@@ -133,6 +138,7 @@ export function getUpdateResourceInstructionDataDecoder(): Decoder<UpdateResourc
       "newEndpointUrl",
       getOptionDecoder(addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())),
     ],
+    ["newAccessDuration", getOptionDecoder(getI64Decoder())],
   ]);
 }
 
@@ -156,6 +162,7 @@ export type UpdateResourceInput<
   newRecipients: UpdateResourceInstructionDataArgs["newRecipients"];
   newActive: UpdateResourceInstructionDataArgs["newActive"];
   newEndpointUrl: UpdateResourceInstructionDataArgs["newEndpointUrl"];
+  newAccessDuration: UpdateResourceInstructionDataArgs["newAccessDuration"];
 };
 
 export function getUpdateResourceInstruction<

@@ -28,4 +28,8 @@ pub enum ErrorCode {
     ArithmeticOverflow,
     #[msg("endpoint_url must be at most MAX_ENDPOINT_URL_LEN bytes")]
     EndpointUrlTooLong,
+    #[msg("access_duration must be between 0 (perpetual) and MAX_ACCESS_DURATION seconds")]
+    InvalidAccessDuration,
+    #[msg("Access cannot be renewed: the resource grants perpetual access")]
+    AccessNotRenewable,
 }

@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::MAX_ENDPOINT_URL_LEN;
+use crate::constants::{MAX_ACCESS_DURATION, MAX_ENDPOINT_URL_LEN, PERPETUAL_ACCESS};
 use crate::error::ErrorCode;
 use crate::state::{validate_recipients, RecipientInput, ResourcePDA};
 
@@ -18,12 +18,14 @@ pub(crate) fn handler(
     new_recipients: Option<Vec<RecipientInput>>,
     new_active: Option<bool>,
     new_endpoint_url: Option<String>,
+    new_access_duration: Option<i64>,
 ) -> Result<()> {
     require!(
         new_price.is_some()
             || new_recipients.is_some()
             || new_active.is_some()
-            || new_endpoint_url.is_some(),
+            || new_endpoint_url.is_some()
+            || new_access_duration.is_some(),
         ErrorCode::NoUpdatesProvided
     );
 
@@ -50,6 +52,16 @@ pub(crate) fn handler(
             ErrorCode::EndpointUrlTooLong
         );
         resource.endpoint_url = endpoint_url;
+    }
+
+    // Cambiar la duración solo afecta a compras y renovaciones futuras: los
+    // `ReceiptPDA` ya emitidos conservan el `expires_at` con el que se crearon.
+    if let Some(access_duration) = new_access_duration {
+        require!(
+            (PERPETUAL_ACCESS..=MAX_ACCESS_DURATION).contains(&access_duration),
+            ErrorCode::InvalidAccessDuration
+        );
+        resource.access_duration = access_duration;
     }
 
     resource.updated_at = Clock::get()?.unix_timestamp;

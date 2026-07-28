@@ -19,7 +19,14 @@ app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapiSpec));
 
 app.get(
   "/weather",
-  withX402({ resource: demoConfig.resourceSlug, owner: demoConfig.owner }),
+  withX402({
+    resource: demoConfig.resourceSlug,
+    owner: demoConfig.owner,
+    // El recurso de la demo vence en 60s para poder mostrar el ciclo completo
+    // en una corrida, así que el grace period de 120s por defecto lo taparía
+    // por completo. En producción se deja el default.
+    clockSkewGraceSeconds: 0,
+  }),
   (_req, res) => {
     res.json({ forecast: "sunny", tempC: 24 });
   },

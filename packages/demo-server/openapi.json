@@ -9,19 +9,20 @@
   "paths": {
     "/weather": {
       "get": {
-        "summary": "Recurso de ejemplo protegido por x402 (slug: weather-api-v2)",
+        "summary": "Recurso de ejemplo protegido por x402 (slug: weather-api-v3)",
+        "description": "El acceso vence: cada compra otorga `access_duration` segundos (60s en esta demo, para poder ver el ciclo completo). Cuando vence, la respuesta vuelve a ser 402 pero apuntando a `renew_access` en vez de `purchase_resource`.",
         "parameters": [
           {
             "name": "X-PAYMENT",
             "in": "header",
             "required": false,
             "schema": { "type": "string" },
-            "description": "base64(JSON.stringify({ payer: <pubkey base58 del comprador> })). Sin este header, o con un payer que no compró, responde 402."
+            "description": "base64(JSON.stringify({ payer: <pubkey base58 del comprador> })). Sin este header, con un payer que no compró, o con un acceso vencido, responde 402."
           }
         ],
         "responses": {
           "200": {
-            "description": "Acceso concedido — el payer del header X-PAYMENT ya tiene un ReceiptPDA para este recurso.",
+            "description": "Acceso concedido — el payer del header X-PAYMENT tiene un ReceiptPDA vigente para este recurso (no vencido, o perpetuo si access_duration es 0).",
             "content": {
               "application/json": {
                 "schema": {
@@ -35,7 +36,7 @@
             }
           },
           "402": {
-            "description": "Pago requerido — no hay header X-PAYMENT, o el payer indicado no tiene un ReceiptPDA para este recurso.",
+            "description": "Pago requerido. Dos casos distintos, discriminados por `reason`: `no_receipt` (nunca compró, o falta el header) y `access_expired` (compró pero se le venció). Importa cuál es porque cada uno se resuelve con una instrucción distinta: `purchase_resource` falla si el ReceiptPDA ya existe, y `renew_access` falla si no existe.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43,18 +44,36 @@
                   "properties": {
                     "x402Version": { "type": "integer", "example": 1 },
                     "error": { "type": "string", "example": "payment_required" },
+                    "reason": {
+                      "type": "string",
+                      "enum": ["no_receipt", "access_expired"],
+                      "example": "no_receipt"
+                    },
                     "resource": { "type": "string", "description": "Dirección del ResourcePDA" },
                     "accepts": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "scheme": { "type": "string", "example": "unbundled-purchase-resource" },
+                          "scheme": {
+                            "type": "string",
+                            "enum": ["unbundled-purchase-resource", "unbundled-renew-access"],
+                            "example": "unbundled-purchase-resource"
+                          },
                           "network": { "type": "string", "example": "solana-devnet" },
                           "program": { "type": "string", "description": "Program ID del programa Anchor" },
-                          "instruction": { "type": "string", "example": "purchase_resource" },
+                          "instruction": {
+                            "type": "string",
+                            "enum": ["purchase_resource", "renew_access"],
+                            "example": "purchase_resource"
+                          },
                           "mint": { "type": "string", "description": "Mint SPL aceptado" },
                           "price": { "type": "string", "description": "Precio en la unidad más chica del mint" },
+                          "accessDuration": {
+                            "type": "string",
+                            "description": "Segundos de acceso que otorga el pago. \"0\" significa acceso perpetuo (no renovable).",
+                            "example": "60"
+                          },
                           "description": { "type": "string" }
                         }
                       }

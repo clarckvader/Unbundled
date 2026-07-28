@@ -8,4 +8,5 @@
 
 export * from "./purchaseResource";
 export * from "./registerResource";
+export * from "./renewAccess";
 export * from "./updateResource";

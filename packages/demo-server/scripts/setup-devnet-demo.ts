@@ -33,8 +33,15 @@ const keysDir = path.join(packageRoot, "keys");
 const MINT_DECIMALS = 6;
 const PRICE = 1_000_000n; // 1.0 token de prueba (6 decimales)
 const BUYER_INITIAL_BALANCE = 10_000_000n; // 10 tokens de prueba
-const RESOURCE_SLUG = "weather-api-v2";
+// v3: agregar `access_duration`/`expires_at` cambió el layout de las cuentas y
+// Anchor no hace realloc fuera de `init`, así que el `ResourcePDA` de
+// "weather-api-v2" ya no decodifica. En Devnet, sin usuarios reales, la salida
+// es re-registrar bajo un slug nuevo (no hay instrucción close_resource).
+const RESOURCE_SLUG = "weather-api-v3";
 const ENDPOINT_URL = "http://localhost:3000/weather";
+// 60 segundos para que la demo pueda mostrar el ciclo completo de vencimiento y
+// renovación en una sola corrida. Un recurso real usaría 30 días.
+const ACCESS_DURATION = 60n;
 
 async function loadDevWallet(): Promise<KeyPairSigner> {
   const keypairPath = path.join(homedir(), ".config", "solana", "id.json");
@@ -54,8 +61,11 @@ async function main() {
 
   if (existing.exists) {
     console.log(`Resource "${RESOURCE_SLUG}" already registered at ${resourceAddress}.`);
-    if (existing.data.endpointUrl !== ENDPOINT_URL) {
-      console.log("Updating endpoint_url...");
+    const needsEndpointUpdate = existing.data.endpointUrl !== ENDPOINT_URL;
+    const needsDurationUpdate = existing.data.accessDuration !== ACCESS_DURATION;
+
+    if (needsEndpointUpdate || needsDurationUpdate) {
+      console.log("Updating endpoint_url / access_duration...");
       await sendInstructions(devWallet, [
         getUpdateResourceInstruction({
           owner: devWallet,
@@ -63,7 +73,8 @@ async function main() {
           newPrice: null,
           newRecipients: null,
           newActive: null,
-          newEndpointUrl: ENDPOINT_URL,
+          newEndpointUrl: needsEndpointUpdate ? ENDPOINT_URL : null,
+          newAccessDuration: needsDurationUpdate ? ACCESS_DURATION : null,
         }),
       ]);
     }
@@ -75,6 +86,7 @@ async function main() {
       owner: devWallet.address,
       resourceSlug: RESOURCE_SLUG,
       mint: existing.data.mint,
+      accessDuration: Number(ACCESS_DURATION),
       buyerKeypairPath: path.join(keysDir, "buyer.json"),
       recipientKeypairPath: path.join(keysDir, "recipient.json"),
     };
@@ -164,6 +176,7 @@ async function main() {
     slug: RESOURCE_SLUG,
     mint: mint.address,
     price: PRICE,
+    accessDuration: ACCESS_DURATION,
     recipients: [
       { wallet: devWallet.address, basisPoints: 8_000 },
       { wallet: recipient.address, basisPoints: 2_000 },
@@ -176,6 +189,7 @@ async function main() {
     owner: devWallet.address,
     resourceSlug: RESOURCE_SLUG,
     mint: mint.address,
+    accessDuration: Number(ACCESS_DURATION),
     buyerKeypairPath: path.join(keysDir, "buyer.json"),
     recipientKeypairPath: path.join(keysDir, "recipient.json"),
   };
