@@ -34,3 +34,8 @@ pnpm-debug.log*
 *-keypair.json
 id.json
 claude.md
+
+# Demo server: generated devnet keypairs + addresses from setup-devnet-demo.ts
+packages/demo-server/keys/
+packages/demo-server/demo.config.json
+unbundled-dashboard-wireframes/
