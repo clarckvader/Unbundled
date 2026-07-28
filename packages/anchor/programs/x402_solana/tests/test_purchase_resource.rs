@@ -242,6 +242,7 @@ fn test_purchase_resource_fails_when_inactive() {
             new_price: None,
             new_recipients: None,
             new_active: Some(false),
+            new_endpoint_url: None,
         }
         .data(),
         x402_solana::accounts::UpdateResource {

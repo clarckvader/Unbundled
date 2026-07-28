@@ -1,0 +1,31 @@
+{
+  "name": "@unbundled/demo-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "echo \"no tests for demo-server\" && exit 0",
+    "setup-devnet-demo": "tsx scripts/setup-devnet-demo.ts",
+    "pay-and-fetch": "tsx scripts/pay-and-fetch.ts"
+  },
+  "dependencies": {
+    "@unbundled/adapter-express": "workspace:*",
+    "@unbundled/core": "workspace:*",
+    "@unbundled/types": "workspace:*",
+    "@solana-program/system": "^0.13.0",
+    "@solana-program/token": "^0.15.0",
+    "@solana/kit": "^7.0.0",
+    "express": "^5.0.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^26.1.1",
+    "@types/swagger-ui-express": "^4.1.7",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

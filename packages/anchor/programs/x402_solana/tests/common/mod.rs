@@ -58,6 +58,7 @@ pub fn register_resource(
             mint,
             price,
             recipients,
+            endpoint_url: "https://example.com/api".to_string(),
         }
         .data(),
         x402_solana::accounts::RegisterResource {

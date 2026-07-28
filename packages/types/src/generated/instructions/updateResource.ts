@@ -7,6 +7,8 @@
  */
 
 import {
+  addDecoderSizePrefix,
+  addEncoderSizePrefix,
   combineCodec,
   fixDecoderSize,
   fixEncoderSize,
@@ -20,8 +22,12 @@ import {
   getOptionEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU32Decoder,
+  getU32Encoder,
   getU64Decoder,
   getU64Encoder,
+  getUtf8Decoder,
+  getUtf8Encoder,
   transformEncoder,
   type AccountMeta,
   type AccountSignerMeta,
@@ -83,12 +89,14 @@ export type UpdateResourceInstructionData = {
   newPrice: Option<bigint>;
   newRecipients: Option<Array<RecipientInput>>;
   newActive: Option<boolean>;
+  newEndpointUrl: Option<string>;
 };
 
 export type UpdateResourceInstructionDataArgs = {
   newPrice: OptionOrNullable<number | bigint>;
   newRecipients: OptionOrNullable<Array<RecipientInputArgs>>;
   newActive: OptionOrNullable<boolean>;
+  newEndpointUrl: OptionOrNullable<string>;
 };
 
 export function getUpdateResourceInstructionDataEncoder(): Encoder<UpdateResourceInstructionDataArgs> {
@@ -101,6 +109,12 @@ export function getUpdateResourceInstructionDataEncoder(): Encoder<UpdateResourc
         getOptionEncoder(getArrayEncoder(getRecipientInputEncoder())),
       ],
       ["newActive", getOptionEncoder(getBooleanEncoder())],
+      [
+        "newEndpointUrl",
+        getOptionEncoder(
+          addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder()),
+        ),
+      ],
     ]),
     (value) => ({ ...value, discriminator: UPDATE_RESOURCE_DISCRIMINATOR }),
   );
@@ -115,6 +129,10 @@ export function getUpdateResourceInstructionDataDecoder(): Decoder<UpdateResourc
       getOptionDecoder(getArrayDecoder(getRecipientInputDecoder())),
     ],
     ["newActive", getOptionDecoder(getBooleanDecoder())],
+    [
+      "newEndpointUrl",
+      getOptionDecoder(addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())),
+    ],
   ]);
 }
 
@@ -137,6 +155,7 @@ export type UpdateResourceInput<
   newPrice: UpdateResourceInstructionDataArgs["newPrice"];
   newRecipients: UpdateResourceInstructionDataArgs["newRecipients"];
   newActive: UpdateResourceInstructionDataArgs["newActive"];
+  newEndpointUrl: UpdateResourceInstructionDataArgs["newEndpointUrl"];
 };
 
 export function getUpdateResourceInstruction<

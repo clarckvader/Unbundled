@@ -81,6 +81,7 @@ export type ResourcePDA = {
   createdAt: bigint;
   updatedAt: bigint;
   bump: number;
+  endpointUrl: string;
 };
 
 export type ResourcePDAArgs = {
@@ -96,6 +97,7 @@ export type ResourcePDAArgs = {
   createdAt: number | bigint;
   updatedAt: number | bigint;
   bump: number;
+  endpointUrl: string;
 };
 
 /** Gets the encoder for {@link ResourcePDAArgs} account data. */
@@ -115,6 +117,7 @@ export function getResourcePDAEncoder(): Encoder<ResourcePDAArgs> {
       ["createdAt", getI64Encoder()],
       ["updatedAt", getI64Encoder()],
       ["bump", getU8Encoder()],
+      ["endpointUrl", addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())],
     ]),
     (value) => ({ ...value, discriminator: RESOURCE_P_D_A_DISCRIMINATOR }),
   );
@@ -136,6 +139,7 @@ export function getResourcePDADecoder(): Decoder<ResourcePDA> {
     ["createdAt", getI64Decoder()],
     ["updatedAt", getI64Decoder()],
     ["bump", getU8Decoder()],
+    ["endpointUrl", addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
   ]);
 }
 

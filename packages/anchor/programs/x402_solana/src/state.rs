@@ -25,6 +25,8 @@ pub struct ResourcePDA {
     pub created_at: i64,
     pub updated_at: i64,
     pub bump: u8,
+    #[max_len(crate::constants::MAX_ENDPOINT_URL_LEN)]
+    pub endpoint_url: String,
 }
 
 #[account]

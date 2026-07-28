@@ -21,8 +21,9 @@ pub mod x402_solana {
         mint: Pubkey,
         price: u64,
         recipients: Vec<RecipientInput>,
+        endpoint_url: String,
     ) -> Result<()> {
-        register_resource::handler(ctx, slug, mint, price, recipients)
+        register_resource::handler(ctx, slug, mint, price, recipients, endpoint_url)
     }
 
     pub fn update_resource(
@@ -30,8 +31,9 @@ pub mod x402_solana {
         new_price: Option<u64>,
         new_recipients: Option<Vec<RecipientInput>>,
         new_active: Option<bool>,
+        new_endpoint_url: Option<String>,
     ) -> Result<()> {
-        update_resource::handler(ctx, new_price, new_recipients, new_active)
+        update_resource::handler(ctx, new_price, new_recipients, new_active, new_endpoint_url)
     }
 
     pub fn purchase_resource<'info>(

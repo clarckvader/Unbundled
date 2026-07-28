@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
 
+use crate::constants::MAX_ENDPOINT_URL_LEN;
 use crate::error::ErrorCode;
 use crate::state::{validate_recipients, RecipientInput, ResourcePDA};
 
@@ -16,9 +17,13 @@ pub(crate) fn handler(
     new_price: Option<u64>,
     new_recipients: Option<Vec<RecipientInput>>,
     new_active: Option<bool>,
+    new_endpoint_url: Option<String>,
 ) -> Result<()> {
     require!(
-        new_price.is_some() || new_recipients.is_some() || new_active.is_some(),
+        new_price.is_some()
+            || new_recipients.is_some()
+            || new_active.is_some()
+            || new_endpoint_url.is_some(),
         ErrorCode::NoUpdatesProvided
     );
 
@@ -37,6 +42,14 @@ pub(crate) fn handler(
 
     if let Some(active) = new_active {
         resource.active = active;
+    }
+
+    if let Some(endpoint_url) = new_endpoint_url {
+        require!(
+            endpoint_url.len() <= MAX_ENDPOINT_URL_LEN,
+            ErrorCode::EndpointUrlTooLong
+        );
+        resource.endpoint_url = endpoint_url;
     }
 
     resource.updated_at = Clock::get()?.unix_timestamp;

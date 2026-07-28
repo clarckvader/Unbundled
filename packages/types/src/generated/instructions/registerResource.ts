@@ -98,6 +98,7 @@ export type RegisterResourceInstructionData = {
   mint: Address;
   price: bigint;
   recipients: Array<RecipientInput>;
+  endpointUrl: string;
 };
 
 export type RegisterResourceInstructionDataArgs = {
@@ -105,6 +106,7 @@ export type RegisterResourceInstructionDataArgs = {
   mint: Address;
   price: number | bigint;
   recipients: Array<RecipientInputArgs>;
+  endpointUrl: string;
 };
 
 export function getRegisterResourceInstructionDataEncoder(): Encoder<RegisterResourceInstructionDataArgs> {
@@ -115,6 +117,7 @@ export function getRegisterResourceInstructionDataEncoder(): Encoder<RegisterRes
       ["mint", getAddressEncoder()],
       ["price", getU64Encoder()],
       ["recipients", getArrayEncoder(getRecipientInputEncoder())],
+      ["endpointUrl", addEncoderSizePrefix(getUtf8Encoder(), getU32Encoder())],
     ]),
     (value) => ({ ...value, discriminator: REGISTER_RESOURCE_DISCRIMINATOR }),
   );
@@ -127,6 +130,7 @@ export function getRegisterResourceInstructionDataDecoder(): Decoder<RegisterRes
     ["mint", getAddressDecoder()],
     ["price", getU64Decoder()],
     ["recipients", getArrayDecoder(getRecipientInputDecoder())],
+    ["endpointUrl", addDecoderSizePrefix(getUtf8Decoder(), getU32Decoder())],
   ]);
 }
 
@@ -152,6 +156,7 @@ export type RegisterResourceAsyncInput<
   mint: RegisterResourceInstructionDataArgs["mint"];
   price: RegisterResourceInstructionDataArgs["price"];
   recipients: RegisterResourceInstructionDataArgs["recipients"];
+  endpointUrl: RegisterResourceInstructionDataArgs["endpointUrl"];
 };
 
 export async function getRegisterResourceInstructionAsync<
@@ -234,6 +239,7 @@ export type RegisterResourceInput<
   mint: RegisterResourceInstructionDataArgs["mint"];
   price: RegisterResourceInstructionDataArgs["price"];
   recipients: RegisterResourceInstructionDataArgs["recipients"];
+  endpointUrl: RegisterResourceInstructionDataArgs["endpointUrl"];
 };
 
 export function getRegisterResourceInstruction<

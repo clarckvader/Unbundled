@@ -26,4 +26,6 @@ pub enum ErrorCode {
     NoUpdatesProvided,
     #[msg("Arithmetic overflow while computing amounts")]
     ArithmeticOverflow,
+    #[msg("endpoint_url must be at most MAX_ENDPOINT_URL_LEN bytes")]
+    EndpointUrlTooLong,
 }

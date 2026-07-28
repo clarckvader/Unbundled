@@ -16,6 +16,7 @@ fn update_ix(
     new_price: Option<u64>,
     new_recipients: Option<Vec<RecipientInput>>,
     new_active: Option<bool>,
+    new_endpoint_url: Option<String>,
 ) -> Instruction {
     Instruction::new_with_bytes(
         x402_solana::id(),
@@ -23,6 +24,7 @@ fn update_ix(
             new_price,
             new_recipients,
             new_active,
+            new_endpoint_url,
         }
         .data(),
         x402_solana::accounts::UpdateResource {
@@ -61,6 +63,7 @@ fn test_update_resource_happy_path() {
             RecipientInput { wallet: new_recipient_b, basis_points: 4_000 },
         ]),
         Some(false),
+        Some("https://updated.example.com/weather".to_string()),
     );
     let res = send_ix(&mut svm, ix, &owner, &[]);
     assert!(res.is_ok(), "update_resource failed: {:?}", res);
@@ -74,6 +77,7 @@ fn test_update_resource_happy_path() {
     assert_eq!(resource.recipients[1].wallet, new_recipient_b);
     assert_eq!(resource.recipients[1].basis_points, 4_000);
     assert!(!resource.active);
+    assert_eq!(resource.endpoint_url, "https://updated.example.com/weather");
 }
 
 #[test]
@@ -96,7 +100,7 @@ fn test_update_resource_fails_for_non_owner() {
         vec![RecipientInput { wallet: recipient, basis_points: 10_000 }],
     );
 
-    let ix = update_ix(registered, attacker.pubkey(), Some(1), None, None);
+    let ix = update_ix(registered, attacker.pubkey(), Some(1), None, None, None);
     let res = send_ix(&mut svm, ix, &attacker, &[]);
     assert!(res.is_err(), "update_resource should reject a non-owner signer");
 }
@@ -118,7 +122,7 @@ fn test_update_resource_fails_with_no_fields() {
         vec![RecipientInput { wallet: recipient, basis_points: 10_000 }],
     );
 
-    let ix = update_ix(registered, owner.pubkey(), None, None, None);
+    let ix = update_ix(registered, owner.pubkey(), None, None, None, None);
     let res = send_ix(&mut svm, ix, &owner, &[]);
     assert!(res.is_err(), "update_resource should reject an all-None call");
 }

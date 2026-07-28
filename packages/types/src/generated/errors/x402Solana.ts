@@ -38,9 +38,12 @@ export const X402_SOLANA_ERROR__MINT_MISMATCH = 0x1779; // 6009
 export const X402_SOLANA_ERROR__NO_UPDATES_PROVIDED = 0x177a; // 6010
 /** ArithmeticOverflow: Arithmetic overflow while computing amounts */
 export const X402_SOLANA_ERROR__ARITHMETIC_OVERFLOW = 0x177b; // 6011
+/** EndpointUrlTooLong: endpoint_url must be at most MAX_ENDPOINT_URL_LEN bytes */
+export const X402_SOLANA_ERROR__ENDPOINT_URL_TOO_LONG = 0x177c; // 6012
 
 export type X402SolanaError =
   | typeof X402_SOLANA_ERROR__ARITHMETIC_OVERFLOW
+  | typeof X402_SOLANA_ERROR__ENDPOINT_URL_TOO_LONG
   | typeof X402_SOLANA_ERROR__INVALID_BASIS_POINTS_SUM
   | typeof X402_SOLANA_ERROR__INVALID_PRICE
   | typeof X402_SOLANA_ERROR__INVALID_SLUG_LENGTH
@@ -57,6 +60,7 @@ let x402SolanaErrorMessages: Record<X402SolanaError, string> | undefined;
 if (process.env.NODE_ENV !== "production") {
   x402SolanaErrorMessages = {
     [X402_SOLANA_ERROR__ARITHMETIC_OVERFLOW]: `Arithmetic overflow while computing amounts`,
+    [X402_SOLANA_ERROR__ENDPOINT_URL_TOO_LONG]: `endpoint_url must be at most MAX_ENDPOINT_URL_LEN bytes`,
     [X402_SOLANA_ERROR__INVALID_BASIS_POINTS_SUM]: `Recipient basis points must sum to exactly 10,000`,
     [X402_SOLANA_ERROR__INVALID_PRICE]: `Price must be greater than zero`,
     [X402_SOLANA_ERROR__INVALID_SLUG_LENGTH]: `Slug must be between 1 and MAX_SLUG_LEN bytes`,

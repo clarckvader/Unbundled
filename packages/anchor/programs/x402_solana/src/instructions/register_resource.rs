@@ -28,12 +28,17 @@ pub(crate) fn handler(
     mint: Pubkey,
     price: u64,
     recipients: Vec<RecipientInput>,
+    endpoint_url: String,
 ) -> Result<()> {
     require!(
         !slug.is_empty() && slug.len() <= MAX_SLUG_LEN,
         ErrorCode::InvalidSlugLength
     );
     require!(price > 0, ErrorCode::InvalidPrice);
+    require!(
+        endpoint_url.len() <= MAX_ENDPOINT_URL_LEN,
+        ErrorCode::EndpointUrlTooLong
+    );
 
     let (fixed_recipients, recipient_count) = validate_recipients(&recipients)?;
 
@@ -51,6 +56,7 @@ pub(crate) fn handler(
     resource.created_at = clock.unix_timestamp;
     resource.updated_at = clock.unix_timestamp;
     resource.bump = ctx.bumps.resource;
+    resource.endpoint_url = endpoint_url;
 
     Ok(())
 }

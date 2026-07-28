@@ -46,6 +46,7 @@ fn test_register_resource_happy_path() {
             mint,
             price: 1_000_000,
             recipients: recipients.clone(),
+            endpoint_url: "https://example.com/weather".to_string(),
         }
         .data(),
         x402_solana::accounts::RegisterResource {
@@ -77,4 +78,5 @@ fn test_register_resource_happy_path() {
     assert_eq!(resource.total_revenue, 0);
     assert_eq!(resource.total_purchases, 0);
     assert_eq!(resource.created_at, resource.updated_at);
+    assert_eq!(resource.endpoint_url, "https://example.com/weather");
 }

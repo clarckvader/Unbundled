@@ -1,0 +1,82 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Unbundled x402 demo server",
+    "version": "0.1.0",
+    "description": "Servidor de ejemplo para probar el flujo x402 de Unbundled contra el programa Anchor desplegado en Devnet. Ver README del paquete para el flujo completo (Postman/Swagger pueden ver el 402 y el 200, pero no pueden firmar el pago — usar scripts/pay-and-fetch.ts para eso)."
+  },
+  "servers": [{ "url": "http://localhost:3000" }],
+  "paths": {
+    "/weather": {
+      "get": {
+        "summary": "Recurso de ejemplo protegido por x402 (slug: weather-api-v2)",
+        "parameters": [
+          {
+            "name": "X-PAYMENT",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "base64(JSON.stringify({ payer: <pubkey base58 del comprador> })). Sin este header, o con un payer que no compró, responde 402."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Acceso concedido — el payer del header X-PAYMENT ya tiene un ReceiptPDA para este recurso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "forecast": { "type": "string", "example": "sunny" },
+                    "tempC": { "type": "number", "example": 24 }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Pago requerido — no hay header X-PAYMENT, o el payer indicado no tiene un ReceiptPDA para este recurso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "x402Version": { "type": "integer", "example": 1 },
+                    "error": { "type": "string", "example": "payment_required" },
+                    "resource": { "type": "string", "description": "Dirección del ResourcePDA" },
+                    "accepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "scheme": { "type": "string", "example": "unbundled-purchase-resource" },
+                          "network": { "type": "string", "example": "solana-devnet" },
+                          "program": { "type": "string", "description": "Program ID del programa Anchor" },
+                          "instruction": { "type": "string", "example": "purchase_resource" },
+                          "mint": { "type": "string", "description": "Mint SPL aceptado" },
+                          "price": { "type": "string", "description": "Precio en la unidad más chica del mint" },
+                          "description": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El recurso no existe on-chain, o está marcado como inactivo (active = false).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "error": { "type": "string", "example": "resource_not_found" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
