@@ -3,10 +3,14 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**", ".next/**"]
     },
     "@unbundled/anchor#build": {
       "outputs": ["target/deploy/**", "target/idl/**", "target/types/**"]
+    },
+    "@unbundled/dashboard#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**"]
     },
     "test": {
       "dependsOn": ["build"]
