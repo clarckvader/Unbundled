@@ -1,0 +1,27 @@
+# Render Blueprint — Unbundled dashboard
+# https://render.com/docs/blueprint-spec
+#
+# Deploy: push to GitHub → Render Dashboard → New → Blueprint → select this repo
+# Or create a Web Service manually with the build/start commands below.
+
+services:
+  - type: web
+    name: unbundled-dashboard
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: .
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @unbundled/types build && pnpm --filter @unbundled/dashboard build
+    startCommand: pnpm --filter @unbundled/dashboard start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_PUBLIC_NETWORK
+        value: devnet
+      - key: NEXT_PUBLIC_RPC_URL
+        value: https://api.devnet.solana.com
+      # Optional: override Circle USDC Devnet mint
+      # - key: NEXT_PUBLIC_USDC_MINT
+      #   value: 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU
