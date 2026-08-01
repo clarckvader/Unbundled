@@ -7,7 +7,7 @@ import {
   type ReceiptPDA,
   type ResourcePDA,
   type X402Config,
-} from "@unbundled/types";
+} from "@20thcenturyboys/unbundled-x402-types";
 import { buildChallenge, type ChallengeReason } from "./challenge.js";
 import { getCached } from "./cache.js";
 import { getRpc } from "./rpc.js";

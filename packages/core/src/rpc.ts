@@ -1,5 +1,5 @@
 import { createSolanaRpc, type Rpc, type SolanaRpcApi } from "@solana/kit";
-import type { X402Config } from "@unbundled/types";
+import type { X402Config } from "@20thcenturyboys/unbundled-x402-types";
 
 const DEFAULT_RPC_URLS: Record<X402Config["network"], string> = {
   devnet: "https://api.devnet.solana.com",

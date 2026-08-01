@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { X402Config } from "@unbundled/types";
+import type { X402Config } from "@20thcenturyboys/unbundled-x402-types";
 
 const fetchMaybeResourcePDA = vi.fn();
 const fetchMaybeReceiptPDA = vi.fn();
 
-vi.mock("@unbundled/types", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@unbundled/types")>();
+vi.mock("@20thcenturyboys/unbundled-x402-types", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@20thcenturyboys/unbundled-x402-types")>();
   return {
     ...actual,
     fetchMaybeResourcePDA: (...args: unknown[]) => fetchMaybeResourcePDA(...args),

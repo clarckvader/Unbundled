@@ -1,4 +1,4 @@
-import { X402_SOLANA_PROGRAM_ADDRESS, type ResourcePDA } from "@unbundled/types";
+import { X402_SOLANA_PROGRAM_ADDRESS, type ResourcePDA } from "@20thcenturyboys/unbundled-x402-types";
 import type { Address } from "@solana/kit";
 
 /**
