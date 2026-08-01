@@ -1,0 +1,49 @@
+---
+title: Packages
+description: npm packages under @20thcenturyboys/unbundled-x402-*
+---
+
+# Packages
+
+All public packages are scoped to the **20thcenturyboys** npm org and named for the product:
+
+| Package | Role |
+|---|---|
+| [`@20thcenturyboys/unbundled-x402-types`](https://www.npmjs.com/package/@20thcenturyboys/unbundled-x402-types) | Shared types, `X402Config` Zod schema, Codama-generated Kit client |
+| [`@20thcenturyboys/unbundled-x402-core`](https://www.npmjs.com/package/@20thcenturyboys/unbundled-x402-core) | Framework-agnostic `protectResource()` / `hasValidAccess()` |
+| [`@20thcenturyboys/unbundled-x402-express`](https://www.npmjs.com/package/@20thcenturyboys/unbundled-x402-express) | Thin Express middleware around core |
+
+## Suggested install
+
+```bash
+# HTTP API with Express
+pnpm add @20thcenturyboys/unbundled-x402-express
+
+# Custom framework / Edge — use core directly
+pnpm add @20thcenturyboys/unbundled-x402-core
+```
+
+## Core API (sketch)
+
+```ts
+import { protectResource } from "@20thcenturyboys/unbundled-x402-core";
+
+const result = await protectResource({
+  config: { resource: "weather-api-v3", owner: "<pubkey>" },
+  request: { method: "GET", headers: req.headers },
+});
+
+if (!result.allow) {
+  // result.status is 402 or 404; result.headers / result.body for the challenge
+}
+```
+
+`core` never imports Express or Next — adapters only translate request/response shapes.
+
+## Source
+
+Monorepo: [github.com/clarckvader/Unbundled](https://github.com/clarckvader/Unbundled)
+
+- types → `packages/types`
+- core → `packages/core`
+- express → `packages/adapters/express`

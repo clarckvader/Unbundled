@@ -1,0 +1,40 @@
+---
+title: Introduction
+description: On-chain access receipts and revenue split for x402 on Solana
+---
+
+# Introduction
+
+Unbundled wraps the **x402** payment protocol with a Solana Anchor program so AI agents (and wallets) can prove they paid for a resource **on-chain** — without cookies, sessions, or a custom auth server.
+
+## What x402 alone does not cover
+
+| Gap | Unbundled |
+|---|---|
+| Persistent proof of purchase | `ReceiptPDA` per buyer + resource |
+| Multi-wallet revenue split | Atomic split inside `purchase_resource` / `renew_access` |
+| Remote config | Price, recipients, active flag live in `ResourcePDA` |
+
+## Primary client: agents
+
+Agents have no login UI. Before paying again they need a cheap check: does my wallet already hold a valid receipt? That check is a single `getAccountInfo` on the derived receipt address — no gas.
+
+## Packages on npm
+
+```bash
+pnpm add @20thcenturyboys/unbundled-x402-express
+# or the framework-agnostic core:
+pnpm add @20thcenturyboys/unbundled-x402-core
+```
+
+- [`@20thcenturyboys/unbundled-x402-types`](https://www.npmjs.com/package/@20thcenturyboys/unbundled-x402-types) — Zod config + Codama client
+- [`@20thcenturyboys/unbundled-x402-core`](https://www.npmjs.com/package/@20thcenturyboys/unbundled-x402-core) — `protectResource()`
+- [`@20thcenturyboys/unbundled-x402-express`](https://www.npmjs.com/package/@20thcenturyboys/unbundled-x402-express) — Express middleware
+
+## Devnet program
+
+```
+3AxNSzRxMNrdWARCFyCm5Tq2jzYV5KJdMuFSBGVyQACY
+```
+
+Next: [Quickstart](/quickstart).

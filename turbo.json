@@ -12,6 +12,9 @@
       "dependsOn": ["^build"],
       "outputs": [".next/**"]
     },
+    "@unbundled/landing#build": {
+      "outputs": [".next/**"]
+    },
     "test": {
       "dependsOn": ["build"]
     },

@@ -1,8 +1,8 @@
-# Render Blueprint — Unbundled dashboard
+# Render Blueprint — Unbundled dashboard + landing
 # https://render.com/docs/blueprint-spec
 #
-# Deploy: push to GitHub → Render Dashboard → New → Blueprint → select this repo
-# Or create a Web Service manually with the build/start commands below.
+# Docs (Mintlify) are deployed separately: connect this repo in Mintlify
+# with monorepo path /docs (see docs/README.md).
 
 services:
   - type: web
@@ -22,6 +22,23 @@ services:
         value: devnet
       - key: NEXT_PUBLIC_RPC_URL
         value: https://api.devnet.solana.com
-      # Optional: override Circle USDC Devnet mint
-      # - key: NEXT_PUBLIC_USDC_MINT
-      #   value: 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU
+
+  - type: web
+    name: unbundled-landing
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: .
+    buildCommand: corepack enable && corepack prepare pnpm@11.10.0 --activate && pnpm install --frozen-lockfile && pnpm --filter @unbundled/landing build
+    startCommand: pnpm --filter @unbundled/landing start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_PUBLIC_DOCS_URL
+        value: https://unbundled.mintlify.app
+      - key: NEXT_PUBLIC_DASHBOARD_URL
+        value: https://unbundled-dashboard.onrender.com
+      - key: NEXT_PUBLIC_GITHUB_URL
+        value: https://github.com/clarckvader/Unbundled

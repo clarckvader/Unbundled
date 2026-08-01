@@ -1,0 +1,55 @@
+---
+title: Concepts
+description: ResourcePDA, ReceiptPDA, renewals, and 402 reasons
+---
+
+# Concepts
+
+## ResourcePDA
+
+On-chain config for one sellable resource.
+
+- Seeds: `["resource", owner, slug]`
+- `owner` stays at **byte offset 8** (after the 8-byte discriminator) so the dashboard can list resources with `getProgramAccounts` + `memcmp`
+- Holds mint, price, up to 5 recipients, `active`, cached `total_revenue` / `total_purchases` / `total_renewals`, `access_duration`, `endpoint_url`, reserved padding for future fields
+
+Changing `access_duration` only affects **future** purchases and renewals. Existing receipts keep their `expires_at`.
+
+## ReceiptPDA
+
+Proof that a buyer paid for a resource.
+
+- Seeds: `["receipt", resource_pda, buyer]`
+- One receipt per buyer per resource (`purchase_resource` is `init`)
+- `expires_at == 0` → perpetual access
+- Otherwise access is valid while `now <= expires_at` (server clock + optional grace)
+
+Existence alone is **not** enough after expiration shipped — always read and check `expires_at`.
+
+## purchase_resource vs renew_access
+
+| Instruction | When |
+|---|---|
+| `purchase_resource` | First payment; creates the receipt; fails if it already exists |
+| `renew_access` | Later payments; extends `expires_at = max(now, expires_at) + access_duration`; fails if perpetual |
+
+Getting the wrong instruction from a 402 body means the agent cannot pay successfully — that is why `reason` matters.
+
+## 402 reasons
+
+`protectResource()` returns:
+
+- `no_receipt` → point agents at purchase
+- `access_expired` → point agents at renew
+
+Inactive resources (`active: false`) should surface as not available for new purchases; see known issues for middleware edge cases on existing receipts.
+
+## Protocol fee
+
+Before the publisher split, the program takes a fixed fee in basis points to the Unbundled treasury (same idea as a fee switch). Recipient bps apply to the remainder.
+
+## Access verification (today)
+
+No facilitator is required to **check** access: the server reads the buyer's `ReceiptPDA`. Facilitators that only send tokens to a single `payTo` cannot invoke `purchase_resource`, so they do not run the on-chain split path yet.
+
+Next: [Packages](/packages).

@@ -1,0 +1,65 @@
+---
+title: Quickstart
+description: Protect an Express route with Unbundled x402 in minutes
+---
+
+# Quickstart
+
+Protect an Express endpoint that reads price and access rules from a `ResourcePDA` on Devnet.
+
+## 1. Install
+
+```bash
+pnpm add @20thcenturyboys/unbundled-x402-express express
+```
+
+## 2. Register a resource (once)
+
+Use the [publisher dashboard](https://unbundled-dashboard.onrender.com) or the program instructions to create a `ResourcePDA` with:
+
+- `slug` (immutable after create)
+- SPL `mint` + `price`
+- `recipients` (bps must sum to 10_000)
+- `access_duration` (seconds; `0` = perpetual)
+- optional `endpoint_url` for your own bookkeeping
+
+Seeds: `["resource", owner, slug]`.
+
+## 3. Protect the route
+
+```ts
+import express from "express";
+import { withX402 } from "@20thcenturyboys/unbundled-x402-express";
+
+const app = express();
+
+app.get(
+  "/weather",
+  withX402({
+    resource: "weather-api-v3",
+    owner: "<PUBLISHER_PUBKEY>",
+    // optional: clockSkewGraceSeconds (default 120)
+  }),
+  (_req, res) => {
+    res.json({ ok: true, forecast: "sunny" });
+  },
+);
+
+app.listen(3000);
+```
+
+Minimum config is `{ resource, owner }`. Price, split, and active flag are read on-chain (short in-memory cache).
+
+## 4. What the agent sees
+
+1. **No receipt** → `402` with `reason: "no_receipt"` → call `purchase_resource`
+2. **Valid receipt** → `200` and your handler runs
+3. **Expired receipt** → `402` with `reason: "access_expired"` → call `renew_access`
+
+The payment header today is a simplified payload (`X-PAYMENT` with payer pubkey). Full signature verification and facilitator integration are follow-ups — see the repo `KNOWN_ISSUES.md`.
+
+## 5. End-to-end on Devnet
+
+The private `packages/demo-server` in the monorepo includes `scripts/pay-and-fetch.ts`, which walks purchase → access → expiry → renew against Devnet.
+
+Next: [Concepts](/concepts).
