@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { address } from "@solana/kit";
-import { getRegisterResourceInstructionAsync } from "@unbundled/types";
+import { getRegisterResourceInstructionAsync } from "@20thcenturyboys/unbundled-x402-types";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

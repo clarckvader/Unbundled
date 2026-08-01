@@ -12,7 +12,7 @@ services:
     region: oregon
     branch: main
     rootDir: .
-    buildCommand: corepack enable && corepack prepare pnpm@11.10.0 --activate && pnpm install --frozen-lockfile && pnpm --filter @unbundled/types build && pnpm --filter @unbundled/dashboard build
+    buildCommand: corepack enable && corepack prepare pnpm@11.10.0 --activate && pnpm install --frozen-lockfile && pnpm --filter @20thcenturyboys/unbundled-x402-types build && pnpm --filter @unbundled/dashboard build
     startCommand: pnpm --filter @unbundled/dashboard start
     healthCheckPath: /
     envVars:

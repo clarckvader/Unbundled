@@ -3,7 +3,7 @@ import {
   getResourcePDADecoder,
   type ResourcePDA,
   X402_SOLANA_PROGRAM_ADDRESS,
-} from "@unbundled/types";
+} from "@20thcenturyboys/unbundled-x402-types";
 import { PublicKey, type AccountInfo } from "@solana/web3.js";
 import { getConnection } from "./rpc";
 

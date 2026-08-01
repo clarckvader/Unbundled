@@ -1,7 +1,9 @@
 {
-  "name": "@unbundled/core",
+  "name": "@20thcenturyboys/unbundled-x402-core",
   "version": "0.1.0",
+  "description": "Framework-agnostic x402 protectResource engine for Unbundled on Solana",
   "private": false,
+  "license": "ISC",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,14 +13,35 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clarckvader/Unbundled.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/clarckvader/Unbundled/tree/main/packages/core",
+  "bugs": {
+    "url": "https://github.com/clarckvader/Unbundled/issues"
+  },
+  "keywords": [
+    "solana",
+    "x402",
+    "payments",
+    "unbundled"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
     "@solana/kit": "^7.0.0",
-    "@unbundled/types": "workspace:*"
+    "@20thcenturyboys/unbundled-x402-types": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

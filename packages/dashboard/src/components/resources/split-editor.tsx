@@ -1,6 +1,6 @@
 "use client";
 
-import { PROTOCOL_FEE_BPS, MAX_BASIS_POINTS } from "@unbundled/types";
+import { PROTOCOL_FEE_BPS, MAX_BASIS_POINTS } from "@20thcenturyboys/unbundled-x402-types";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

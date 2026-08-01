@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 const protectResource = vi.fn();
-vi.mock("@unbundled/core", () => ({ protectResource: (...args: unknown[]) => protectResource(...args) }));
+vi.mock("@20thcenturyboys/unbundled-x402-core", () => ({ protectResource: (...args: unknown[]) => protectResource(...args) }));
 
 const { withX402 } = await import("./index.js");
 

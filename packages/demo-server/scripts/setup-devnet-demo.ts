@@ -23,7 +23,7 @@ import {
   getRegisterResourceInstructionAsync,
   getUpdateResourceInstruction,
   TREASURY_ADDRESS,
-} from "@unbundled/types";
+} from "@20thcenturyboys/unbundled-x402-types";
 import { loadOrCreateKeypair, rpc, sendInstructions } from "./lib/solana.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

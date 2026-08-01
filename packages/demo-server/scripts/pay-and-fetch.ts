@@ -16,7 +16,7 @@ import {
   getPurchaseResourceInstructionAsync,
   getRenewAccessInstructionAsync,
   TREASURY_ADDRESS,
-} from "@unbundled/types";
+} from "@20thcenturyboys/unbundled-x402-types";
 import { rpc, sendInstructions } from "./lib/solana.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

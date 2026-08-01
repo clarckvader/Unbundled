@@ -213,10 +213,10 @@ importers:
 
   packages/adapters/express:
     dependencies:
-      '@unbundled/core':
+      '@20thcenturyboys/unbundled-x402-core':
         specifier: workspace:*
         version: link:../../core
-      '@unbundled/types':
+      '@20thcenturyboys/unbundled-x402-types':
         specifier: workspace:*
         version: link:../../types
     devDependencies:
@@ -240,12 +240,12 @@ importers:
 
   packages/core:
     dependencies:
+      '@20thcenturyboys/unbundled-x402-types':
+        specifier: workspace:*
+        version: link:../types
       '@solana/kit':
         specifier: ^7.0.0
         version: 7.0.0(bufferutil@4.1.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.0.6)
-      '@unbundled/types':
-        specifier: workspace:*
-        version: link:../types
     devDependencies:
       '@types/node':
         specifier: ^26.1.1
@@ -259,6 +259,9 @@ importers:
 
   packages/dashboard:
     dependencies:
+      '@20thcenturyboys/unbundled-x402-types':
+        specifier: workspace:*
+        version: link:../types
       '@radix-ui/react-dialog':
         specifier: ^1.1.14
         version: 1.1.23(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -295,9 +298,6 @@ importers:
       '@solana/web3.js':
         specifier: ^1.98.4
         version: 1.98.4(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@6.0.6)
-      '@unbundled/types':
-        specifier: workspace:*
-        version: link:../types
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -359,6 +359,15 @@ importers:
 
   packages/demo-server:
     dependencies:
+      '@20thcenturyboys/unbundled-x402-core':
+        specifier: workspace:*
+        version: link:../core
+      '@20thcenturyboys/unbundled-x402-express':
+        specifier: workspace:*
+        version: link:../adapters/express
+      '@20thcenturyboys/unbundled-x402-types':
+        specifier: workspace:*
+        version: link:../types
       '@solana-program/system':
         specifier: ^0.13.0
         version: 0.13.0(@solana/kit@7.0.0(bufferutil@4.1.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.0.6))
@@ -368,15 +377,6 @@ importers:
       '@solana/kit':
         specifier: ^7.0.0
         version: 7.0.0(bufferutil@4.1.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.0.6)
-      '@unbundled/adapter-express':
-        specifier: workspace:*
-        version: link:../adapters/express
-      '@unbundled/core':
-        specifier: workspace:*
-        version: link:../core
-      '@unbundled/types':
-        specifier: workspace:*
-        version: link:../types
       express:
         specifier: ^5.0.0
         version: 5.2.1

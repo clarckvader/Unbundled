@@ -1,10 +1,10 @@
-import { protectResource } from "@unbundled/core";
-import { parseX402Config } from "@unbundled/types";
+import { protectResource } from "@20thcenturyboys/unbundled-x402-core";
+import { parseX402Config } from "@20thcenturyboys/unbundled-x402-types";
 import type { NextFunction, Request, Response } from "express";
 
 /**
  * Middleware Express para proteger una ruta con x402. Envoltorio delgado:
- * toda la lógica de negocio vive en @unbundled/core, este adapter solo
+ * toda la lógica de negocio vive en @20thcenturyboys/unbundled-x402-core, este adapter solo
  * traduce req/res de Express al contrato agnóstico de protectResource().
  */
 export function withX402(configInput: unknown) {

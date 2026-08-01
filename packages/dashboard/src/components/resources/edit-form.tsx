@@ -8,7 +8,7 @@ import {
   getUpdateResourceInstruction,
   PROTOCOL_FEE_BPS,
   X402_SOLANA_PROGRAM_ADDRESS,
-} from "@unbundled/types";
+} from "@20thcenturyboys/unbundled-x402-types";
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import type { ListedResource } from "@/lib/solana";
@@ -344,7 +344,7 @@ export function EditForm({ resource }: Props) {
             <CardContent className="space-y-3">
               <p className="text-xs text-muted-foreground">
                 Example 402 body your middleware returns when access is missing (aligned with
-                @unbundled/core):
+                @20thcenturyboys/unbundled-x402-core):
               </p>
               <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-[11px] leading-relaxed">
                 {JSON.stringify(challengePreview, null, 2)}

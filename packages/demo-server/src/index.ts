@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { withX402 } from "@unbundled/adapter-express";
+import { withX402 } from "@20thcenturyboys/unbundled-x402-express";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { loadDemoConfig } from "./demoConfig.js";

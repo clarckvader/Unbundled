@@ -22,7 +22,7 @@
     "@solana/wallet-adapter-backpack": "^0.1.14",
     "@solana/wallet-adapter-phantom": "^0.9.28",
     "@solana/web3.js": "^1.98.4",
-    "@unbundled/types": "workspace:*",
+    "@20thcenturyboys/unbundled-x402-types": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.511.0",

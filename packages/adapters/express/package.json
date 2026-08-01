@@ -1,7 +1,9 @@
 {
-  "name": "@unbundled/adapter-express",
+  "name": "@20thcenturyboys/unbundled-x402-express",
   "version": "0.1.0",
+  "description": "Express middleware adapter for Unbundled x402 protectResource",
   "private": false,
+  "license": "ISC",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -14,13 +16,33 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clarckvader/Unbundled.git",
+    "directory": "packages/adapters/express"
+  },
+  "homepage": "https://github.com/clarckvader/Unbundled/tree/main/packages/adapters/express",
+  "bugs": {
+    "url": "https://github.com/clarckvader/Unbundled/issues"
+  },
+  "keywords": [
+    "solana",
+    "x402",
+    "express",
+    "middleware",
+    "unbundled"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@unbundled/core": "workspace:*",
-    "@unbundled/types": "workspace:*"
+    "@20thcenturyboys/unbundled-x402-core": "workspace:*",
+    "@20thcenturyboys/unbundled-x402-types": "workspace:*"
   },
   "peerDependencies": {
     "express": "^5.0.0"

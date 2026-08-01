@@ -6,19 +6,13 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
-    "dev": "turbo run dev"
+    "dev": "turbo run dev",
+    "publish:packages": "pnpm --filter @20thcenturyboys/unbundled-x402-types --filter @20thcenturyboys/unbundled-x402-core --filter @20thcenturyboys/unbundled-x402-express publish --access public"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@11.10.0",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "11.10.0",
-      "onFail": "download"
-    }
-  },
   "type": "module",
   "devDependencies": {
     "turbo": "^2.10.3"

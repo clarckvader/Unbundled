@@ -10,7 +10,7 @@ and signed transactions (`register_resource` / `update_resource`).
 # from monorepo root
 pnpm install
 cp packages/dashboard/.env.example packages/dashboard/.env.local
-pnpm --filter @unbundled/types build
+pnpm --filter @20thcenturyboys/unbundled-x402-types build
 pnpm --filter @unbundled/dashboard dev
 ```
 
@@ -30,7 +30,7 @@ Repo root includes [`render.yaml`](../../render.yaml). The dashboard is **not** 
 2. In [Render](https://dashboard.render.com): **New → Blueprint** → select the repo (uses `render.yaml`), **or** **New → Web Service**:
    - **Runtime:** Node
    - **Build command:**  
-     `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @unbundled/types build && pnpm --filter @unbundled/dashboard build`
+     `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @20thcenturyboys/unbundled-x402-types build && pnpm --filter @unbundled/dashboard build`
    - **Start command:**  
      `pnpm --filter @unbundled/dashboard start`
    - **Instance:** Free is fine for Devnet demos (spins down when idle)
