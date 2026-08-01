@@ -32,6 +32,7 @@ import {
   type SplitRow,
 } from "./split-editor";
 import { TxStatus } from "./tx-status";
+import { EndpointAttestation } from "./endpoint-attestation";
 import { getNetwork, getUsdcMint, USDC_DECIMALS } from "@/lib/config";
 import {
   DURATION_PRESETS,
@@ -249,8 +250,9 @@ export function EditForm({ resource }: Props) {
               onChange={(e) => setEndpointUrl(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Public URL of your protected endpoint. Metadata for the dashboard — Unbundled does not
-              proxy requests.
+              Optional hint for humans. Prefer{" "}
+              <code>/.well-known/unbundled.json</code> + a signed attestation (card on the right)
+              so agents can verify you control the API.
             </p>
           </div>
 
@@ -336,6 +338,12 @@ export function EditForm({ resource }: Props) {
               </p>
             </CardContent>
           </Card>
+
+          <EndpointAttestation
+            slug={data.slug}
+            owner={String(data.owner)}
+            endpointUrl={endpointUrl}
+          />
 
           <Card>
             <CardHeader className="pb-2">

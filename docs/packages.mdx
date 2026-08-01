@@ -40,6 +40,23 @@ if (!result.allow) {
 
 `core` never imports Express or Next — adapters only translate request/response shapes.
 
+## Discovery (Express)
+
+```ts
+import {
+  withX402,
+  mountUnbundledDiscovery,
+} from "@20thcenturyboys/unbundled-x402-express";
+
+withX402({ resource, owner }, { path: "/weather" });
+mountUnbundledDiscovery(app, { origin: "https://api.example.com", attestation });
+// → GET /.well-known/unbundled.json
+```
+
+Shared helpers live in `@20thcenturyboys/unbundled-x402-types`
+(`buildAttestationMessage`, `verifyDiscoveryAttestation`).
+
+
 ## Source
 
 Monorepo: [github.com/clarckvader/Unbundled](https://github.com/clarckvader/Unbundled)
