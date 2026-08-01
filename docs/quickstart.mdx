@@ -13,6 +13,8 @@ Protect an Express endpoint that reads price and access rules from a `ResourcePD
 pnpm add @20thcenturyboys/unbundled-x402-express express
 ```
 
+The SDK packages are **ESM-only**. In your app `package.json` set `"type": "module"` (or use `.mjs`). `require()` is not supported.
+
 ## 2. Register a resource (once)
 
 Use the [publisher dashboard](https://unbundled-dashboard.onrender.com) or the program instructions to create a `ResourcePDA` with:
@@ -21,34 +23,59 @@ Use the [publisher dashboard](https://unbundled-dashboard.onrender.com) or the p
 - SPL `mint` + `price`
 - `recipients` (bps must sum to 10_000)
 - `access_duration` (seconds; `0` = perpetual)
-- optional `endpoint_url` for your own bookkeeping
+- optional `endpoint_url` (human hint only — prefer discovery below)
 
 Seeds: `["resource", owner, slug]`.
 
-## 3. Protect the route
+`owner` in your server config must be the **same wallet pubkey** you used in the dashboard (the PDA owner).
+
+## 3. Protect the route + publish discovery
 
 ```ts
 import express from "express";
-import { withX402 } from "@20thcenturyboys/unbundled-x402-express";
+import {
+  withX402,
+  mountUnbundledDiscovery,
+} from "@20thcenturyboys/unbundled-x402-express";
 
 const app = express();
+const owner = "<PUBLISHER_PUBKEY>";
+const path = "/weather";
 
 app.get(
-  "/weather",
-  withX402({
-    resource: "weather-api-v3",
-    owner: "<PUBLISHER_PUBKEY>",
-    // optional: clockSkewGraceSeconds (default 120)
-  }),
+  path,
+  withX402(
+    {
+      resource: "weather-api-v3",
+      owner,
+      // optional: clockSkewGraceSeconds (default 120)
+    },
+    { path }, // lists this route on /.well-known/unbundled.json
+  ),
   (_req, res) => {
     res.json({ ok: true, forecast: "sunny" });
   },
 );
 
+mountUnbundledDiscovery(app, {
+  origin: process.env.PUBLIC_ORIGIN ?? "http://localhost:3000",
+  // After signing in the dashboard, set:
+  // UNBUNDLED_ATTESTATION_SIGNATURE / UNBUNDLED_ATTESTATION_SIGNED_AT
+  attestation:
+    process.env.UNBUNDLED_ATTESTATION_SIGNATURE &&
+    process.env.UNBUNDLED_ATTESTATION_SIGNED_AT
+      ? {
+          owner,
+          signature: process.env.UNBUNDLED_ATTESTATION_SIGNATURE,
+          signedAt: Number(process.env.UNBUNDLED_ATTESTATION_SIGNED_AT),
+        }
+      : undefined,
+});
+
 app.listen(3000);
 ```
 
-Minimum config is `{ resource, owner }`. Price, split, and active flag are read on-chain (short in-memory cache).
+Agents (and the dashboard) can then `GET {origin}/.well-known/unbundled.json` to learn which slugs/paths you serve. With an attestation, they can prove the document was signed by the on-chain `owner`.
 
 ## 4. What the agent sees
 

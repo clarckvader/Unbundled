@@ -52,4 +52,13 @@ Before the publisher split, the program takes a fixed fee in basis points to the
 
 No facilitator is required to **check** access: the server reads the buyer's `ReceiptPDA`. Facilitators that only send tokens to a single `payTo` cannot invoke `purchase_resource`, so they do not run the on-chain split path yet.
 
+## HTTP discovery & attestation
+
+`endpoint_url` on the `ResourcePDA` is optional metadata. Stronger binding:
+
+1. **Discovery** — `GET /.well-known/unbundled.json` lists `{ slug, path, owner }` for routes registered with `withX402(..., { path })` + `mountUnbundledDiscovery`.
+2. **Attestation** — the publisher wallet signs a canonical message over `owner + origin + resources`. The signature is served inside the discovery document. Anyone can verify it matches the on-chain owner (dashboard: **Sign attestation** / **Verify**).
+
+This does not replace payment. It answers: “does this API really belong to the PDA owner?”
+
 Next: [Packages](/packages).

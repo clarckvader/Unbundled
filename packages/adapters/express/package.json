@@ -1,6 +1,6 @@
 {
   "name": "@20thcenturyboys/unbundled-x402-express",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Express middleware adapter for Unbundled x402 protectResource",
   "private": false,
   "license": "ISC",

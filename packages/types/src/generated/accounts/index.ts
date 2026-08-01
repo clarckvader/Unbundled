@@ -6,5 +6,5 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./receiptPDA";
-export * from "./resourcePDA";
+export * from "./receiptPDA.js";
+export * from "./resourcePDA.js";

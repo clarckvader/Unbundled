@@ -55,7 +55,7 @@ import {
   getRecipientEncoder,
   type Recipient,
   type RecipientArgs,
-} from "../types";
+} from "../types/index.js";
 
 export const RESOURCE_P_D_A_DISCRIMINATOR = new Uint8Array([
   254, 111, 125, 194, 217, 129, 118, 22,

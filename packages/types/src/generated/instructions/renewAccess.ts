@@ -30,13 +30,13 @@ import {
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
-import { findReceiptPda } from "../pdas";
-import { X402_SOLANA_PROGRAM_ADDRESS } from "../programs";
+import { findReceiptPda } from "../pdas/index.js";
+import { X402_SOLANA_PROGRAM_ADDRESS } from "../programs/index.js";
 import {
   expectAddress,
   getAccountMetaFactory,
   type ResolvedAccount,
-} from "../shared";
+} from "../shared/index.js";
 
 export const RENEW_ACCESS_DISCRIMINATOR = new Uint8Array([
   108, 62, 17, 200, 135, 248, 90, 179,
