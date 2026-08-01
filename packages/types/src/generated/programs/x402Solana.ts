@@ -25,7 +25,7 @@ import {
   type ParsedRegisterResourceInstruction,
   type ParsedRenewAccessInstruction,
   type ParsedUpdateResourceInstruction,
-} from "../instructions";
+} from "../instructions/index.js";
 
 export const X402_SOLANA_PROGRAM_ADDRESS =
   "3AxNSzRxMNrdWARCFyCm5Tq2jzYV5KJdMuFSBGVyQACY" as Address<"3AxNSzRxMNrdWARCFyCm5Tq2jzYV5KJdMuFSBGVyQACY">;

@@ -6,5 +6,5 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./recipient";
-export * from "./recipientInput";
+export * from "./recipient.js";
+export * from "./recipientInput.js";

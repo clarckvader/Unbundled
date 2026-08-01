@@ -12,7 +12,7 @@ import {
   type SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
   type SolanaError,
 } from "@solana/kit";
-import { X402_SOLANA_PROGRAM_ADDRESS } from "../programs";
+import { X402_SOLANA_PROGRAM_ADDRESS } from "../programs/index.js";
 
 /** InvalidSlugLength: Slug must be between 1 and MAX_SLUG_LEN bytes */
 export const X402_SOLANA_ERROR__INVALID_SLUG_LENGTH = 0x1770; // 6000

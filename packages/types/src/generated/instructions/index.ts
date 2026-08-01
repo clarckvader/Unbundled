@@ -6,7 +6,7 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./purchaseResource";
-export * from "./registerResource";
-export * from "./renewAccess";
-export * from "./updateResource";
+export * from "./purchaseResource.js";
+export * from "./registerResource.js";
+export * from "./renewAccess.js";
+export * from "./updateResource.js";

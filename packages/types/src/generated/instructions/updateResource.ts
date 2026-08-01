@@ -47,14 +47,14 @@ import {
   type TransactionSigner,
   type WritableAccount,
 } from "@solana/kit";
-import { X402_SOLANA_PROGRAM_ADDRESS } from "../programs";
-import { getAccountMetaFactory, type ResolvedAccount } from "../shared";
+import { X402_SOLANA_PROGRAM_ADDRESS } from "../programs/index.js";
+import { getAccountMetaFactory, type ResolvedAccount } from "../shared/index.js";
 import {
   getRecipientInputDecoder,
   getRecipientInputEncoder,
   type RecipientInput,
   type RecipientInputArgs,
-} from "../types";
+} from "../types/index.js";
 
 export const UPDATE_RESOURCE_DISCRIMINATOR = new Uint8Array([
   240, 208, 156, 86, 230, 216, 1, 100,

@@ -27,4 +27,7 @@ await codama.accept(
   }),
 );
 
+// Node ESM cannot resolve extensionless / directory imports from Codama output.
+await import("./fix-esm-imports.ts");
+
 console.log("Codama client generated at src/generated");

@@ -13,6 +13,8 @@ Protect an Express endpoint that reads price and access rules from a `ResourcePD
 pnpm add @20thcenturyboys/unbundled-x402-express express
 ```
 
+The SDK packages are **ESM-only**. In your app `package.json` set `"type": "module"` (or use `.mjs`). `require()` is not supported.
+
 ## 2. Register a resource (once)
 
 Use the [publisher dashboard](https://unbundled-dashboard.onrender.com) or the program instructions to create a `ResourcePDA` with:

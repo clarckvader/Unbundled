@@ -1,6 +1,6 @@
 {
   "name": "@20thcenturyboys/unbundled-x402-types",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared types, Zod config, and Codama-generated Solana client for Unbundled x402",
   "private": false,
   "license": "ISC",
@@ -37,6 +37,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "codegen": "tsx codegen/generate-client.ts",
+    "fix-esm-imports": "tsx codegen/fix-esm-imports.ts",
     "test": "vitest run",
     "prepublishOnly": "pnpm run build"
   },

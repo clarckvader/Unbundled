@@ -6,5 +6,5 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./receipt";
-export * from "./resource";
+export * from "./receipt.js";
+export * from "./resource.js";

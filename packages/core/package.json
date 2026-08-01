@@ -1,6 +1,6 @@
 {
   "name": "@20thcenturyboys/unbundled-x402-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-agnostic x402 protectResource engine for Unbundled on Solana",
   "private": false,
   "license": "ISC",

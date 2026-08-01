@@ -6,4 +6,4 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from "./x402Solana";
+export * from "./x402Solana.js";

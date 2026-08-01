@@ -44,20 +44,20 @@ import {
   type WritableAccount,
   type WritableSignerAccount,
 } from "@solana/kit";
-import { findResourcePda } from "../pdas";
-import { X402_SOLANA_PROGRAM_ADDRESS } from "../programs";
+import { findResourcePda } from "../pdas/index.js";
+import { X402_SOLANA_PROGRAM_ADDRESS } from "../programs/index.js";
 import {
   expectAddress,
   expectSome,
   getAccountMetaFactory,
   type ResolvedAccount,
-} from "../shared";
+} from "../shared/index.js";
 import {
   getRecipientInputDecoder,
   getRecipientInputEncoder,
   type RecipientInput,
   type RecipientInputArgs,
-} from "../types";
+} from "../types/index.js";
 
 export const REGISTER_RESOURCE_DISCRIMINATOR = new Uint8Array([
   87, 209, 164, 28, 6, 82, 232, 214,
