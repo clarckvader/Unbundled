@@ -2,6 +2,7 @@ use anchor_lang::prelude::*;
 
 pub const RESOURCE_SEED: &[u8] = b"resource";
 pub const RECEIPT_SEED: &[u8] = b"receipt";
+pub const PUBLISHER_ORIGIN_SEED: &[u8] = b"publisher_origin";
 
 pub const MAX_SLUG_LEN: usize = 64;
 pub const MAX_RECIPIENTS: usize = 5;
@@ -12,6 +13,9 @@ pub const MAX_BASIS_POINTS: u16 = 10_000;
 /// verificable — es metadata de conveniencia, no algo de lo que dependa la
 /// lógica de pago/acceso.
 pub const MAX_ENDPOINT_URL_LEN: usize = 200;
+
+/// Canonical API origin (scheme + host + optional port). No path, query, or fragment.
+pub const MAX_ORIGIN_LEN: usize = 128;
 
 /// Treasury de Unbundled en Devnet. Wallet fija del programa (no configurable
 /// on-chain) que recibe el fee protocolario en cada purchase_resource.
@@ -26,6 +30,8 @@ pub const ACCOUNT_VERSION: u8 = 1;
 
 /// Padding de `ResourcePDA`. Generoso: el rent se paga una sola vez por recurso.
 pub const RESOURCE_RESERVED_BYTES: usize = 128;
+
+pub const PUBLISHER_ORIGIN_RESERVED_BYTES: usize = 32;
 
 /// Padding de `ReceiptPDA`. Deliberadamente chico: el rent del recibo lo paga
 /// cada comprador en cada compra, así que cada byte se multiplica por todas las

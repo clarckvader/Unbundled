@@ -63,6 +63,36 @@ export function kitInstructionToWeb3(ix: KitInstruction): TransactionInstruction
 
 export type SendProgress = (result: TxResult) => void;
 
+function isExpiredBlockhash(message: string): boolean {
+  return /expired|block height exceeded/i.test(message);
+}
+
+async function confirmOrRecover(
+  connection: Connection,
+  signature: string,
+  blockhash: string,
+  lastValidBlockHeight: number,
+): Promise<void> {
+  try {
+    await connection.confirmTransaction(
+      { signature, blockhash, lastValidBlockHeight },
+      "confirmed",
+    );
+    return;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (!isExpiredBlockhash(message)) throw err;
+    const status = await connection.getSignatureStatus(signature);
+    const landed =
+      status.value?.confirmationStatus === "confirmed" ||
+      status.value?.confirmationStatus === "finalized";
+    if (landed) return;
+    throw new Error(
+      "The wallet took too long to approve — Solana dropped the transaction. Approve Phantom within ~60 seconds and try again.",
+    );
+  }
+}
+
 /**
  * Arma una Transaction web3.js, pide firma al wallet-adapter y confirma.
  */
@@ -81,47 +111,63 @@ export async function sendWithWallet(
   }
 
   const connection: Connection = getConnection();
-  const tx = new Transaction();
-  for (const ix of instructions) {
-    tx.add(kitInstructionToWeb3(ix));
-  }
-  tx.feePayer = wallet.publicKey;
+  const attempts = 2;
 
-  try {
-    const { blockhash, lastValidBlockHeight } =
-      await connection.getLatestBlockhash("confirmed");
-    tx.recentBlockhash = blockhash;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const tx = new Transaction();
+    for (const ix of instructions) {
+      tx.add(kitInstructionToWeb3(ix));
+    }
+    tx.feePayer = wallet.publicKey;
 
-    report({ phase: "awaiting_signature" });
-    let signed: Transaction;
     try {
-      signed = await wallet.signTransaction(tx);
+      // `processed` is the newest blockhash — more time before it expires.
+      const { blockhash, lastValidBlockHeight } =
+        await connection.getLatestBlockhash("processed");
+      tx.recentBlockhash = blockhash;
+
+      report({ phase: "awaiting_signature" });
+      let signed: Transaction;
+      try {
+        signed = await wallet.signTransaction(tx);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        if (/reject|cancel|deny/i.test(message)) {
+          return report({ phase: "rejected", error: message });
+        }
+        return report({ phase: "failed", error: message });
+      }
+
+      report({ phase: "confirming" });
+      const options: SendOptions = {
+        skipPreflight: false,
+        preflightCommitment: "confirmed",
+        maxRetries: 5,
+      };
+      const signature = await connection.sendRawTransaction(signed.serialize(), options);
+      await confirmOrRecover(connection, signature, blockhash, lastValidBlockHeight);
+
+      return report({
+        phase: "success",
+        signature,
+        explorerUrl: explorerTxUrl(signature),
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       if (/reject|cancel|deny/i.test(message)) {
         return report({ phase: "rejected", error: message });
       }
-      return report({ phase: "failed", error: message });
+      if (isExpiredBlockhash(message) && attempt < attempts) {
+        continue;
+      }
+      return report({
+        phase: "failed",
+        error: isExpiredBlockhash(message)
+          ? "The wallet took too long to approve — Solana dropped the transaction. Approve Phantom within ~60 seconds and try again."
+          : message,
+      });
     }
-
-    report({ phase: "confirming" });
-    const options: SendOptions = { skipPreflight: false, preflightCommitment: "confirmed" };
-    const signature = await connection.sendRawTransaction(signed.serialize(), options);
-    await connection.confirmTransaction(
-      { signature, blockhash, lastValidBlockHeight },
-      "confirmed",
-    );
-
-    return report({
-      phase: "success",
-      signature,
-      explorerUrl: explorerTxUrl(signature),
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    if (/reject|cancel|deny/i.test(message)) {
-      return report({ phase: "rejected", error: message });
-    }
-    return report({ phase: "failed", error: message });
   }
+
+  return report({ phase: "failed", error: "Transaction failed" });
 }

@@ -9,8 +9,8 @@
   "paths": {
     "/weather": {
       "get": {
-        "summary": "Recurso de ejemplo protegido por x402 (slug: weather-api-v3)",
-        "description": "El acceso vence: cada compra otorga `access_duration` segundos (60s en esta demo, para poder ver el ciclo completo). Cuando vence, la respuesta vuelve a ser 402 pero apuntando a `renew_access` en vez de `purchase_resource`.",
+        "summary": "Dummy protected resource (slug: weather-api-v3)",
+        "description": "Declared in index.ts with withX402. Price and access come from the ResourcePDA. Same pattern for /test-weather and /weather-api.",
         "parameters": [
           {
             "name": "X-PAYMENT",

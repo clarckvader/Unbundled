@@ -8,9 +8,9 @@ Servidor Express de ejemplo para probar el flujo x402 de Unbundled contra el pro
 pnpm --filter @unbundled/demo-server run setup-devnet-demo
 ```
 
-Gasta SOL real de tu wallet local (`~/.config/solana/id.json`) en Devnet: crea un mint de prueba, token accounts para treasury/recipient/dev-wallet/buyer, mintea tokens de prueba, y registra el recurso `weather-api-v3` (split 80/20, `access_duration` de 60s). Escribe `demo.config.json` (gitignored).
+Gasta SOL real de tu wallet local (`~/.config/solana/id.json`) en Devnet: crea un mint de prueba, token accounts para treasury/recipient/dev-wallet/buyer, mintea tokens de prueba, y registra el recurso `weather-api-v3` (split 80/20, `access_duration` de 60s). Escribe `demo.config.json` con `{ "owner": "<pubkey>" }` (gitignored). Routes live in `src/index.ts`.
 
-El slug es `v3` porque agregar la expiración cambió el layout de las cuentas y Anchor no hace `realloc` fuera de `init`: el `ResourcePDA` de `weather-api-v2` ya no decodifica. En Devnet, sin usuarios reales, la salida es re-registrar bajo un slug nuevo (no hay instrucción `close_resource`).
+El slug es `v3` porque agregar la expiración cambió el layout de las cuentas y Anchor no hace `realloc` fuera de `init`: el `ResourcePDA` de `weather-api-v2` ya no decodifica. Hoy `close_resource` permite cerrar y re-registrar el mismo slug; el demo sigue en `v3` para no romper el recurso ya desplegado.
 
 ## Levantar el server
 
@@ -20,7 +20,12 @@ pnpm --filter @unbundled/demo-server dev
 
 - Swagger UI: http://localhost:3000/docs
 - OpenAPI spec (importable en Postman vía Import → Link): http://localhost:3000/openapi.json
-- Ruta protegida: `GET http://localhost:3000/weather`
+- Protected routes (declared in `src/index.ts`, listed on discovery):
+  - `GET /weather` (slug `weather-api-v3`)
+  - `GET /test-weather` (slug `test-weather-api`)
+  - `GET /weather-api` (slug `weather-api`)
+
+To add another dummy endpoint: add a `protect("/path", "dashboard-slug")` line and restart. Create the same slug in the dashboard; set endpoint URL to `{PUBLIC_ORIGIN}/path`.
 
 ## Probar el flujo completo
 

@@ -7,6 +7,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyResources } from "@/components/resources/empty-resources";
+import { PublisherOriginPanel } from "@/components/resources/publisher-origin-panel";
 import { ResourceTable } from "@/components/resources/resource-table";
 import { listResourcesByOwner, type ListedResource } from "@/lib/solana";
 
@@ -70,6 +71,8 @@ export default function ResourcesPage() {
           {error}
         </p>
       )}
+
+      <PublisherOriginPanel />
 
       {resources === null || loading ? (
         <p className="text-sm text-muted-foreground">Loading resources from Devnet…</p>

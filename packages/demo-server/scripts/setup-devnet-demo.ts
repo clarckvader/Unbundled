@@ -35,8 +35,9 @@ const PRICE = 1_000_000n; // 1.0 token de prueba (6 decimales)
 const BUYER_INITIAL_BALANCE = 10_000_000n; // 10 tokens de prueba
 // v3: agregar `access_duration`/`expires_at` cambió el layout de las cuentas y
 // Anchor no hace realloc fuera de `init`, así que el `ResourcePDA` de
-// "weather-api-v2" ya no decodifica. En Devnet, sin usuarios reales, la salida
-// es re-registrar bajo un slug nuevo (no hay instrucción close_resource).
+// "weather-api-v2" ya no decodifica. Hoy se puede `close_resource` y
+// re-registrar el mismo slug; este script sigue usando v3 para no romper el
+// demo ya desplegado.
 const RESOURCE_SLUG = "weather-api-v3";
 const ENDPOINT_URL = "http://localhost:3000/weather";
 // 60 segundos para que la demo pueda mostrar el ciclo completo de vencimiento y
@@ -79,17 +80,8 @@ async function main() {
       ]);
     }
 
-    // El buyer/recipient/mint ya existen de la corrida anterior — no hace
-    // falta recrear nada, solo confirmar que demo.config.json sigue
-    // apuntando a las mismas rutas de keypair.
-    const demoConfig = {
-      owner: devWallet.address,
-      resourceSlug: RESOURCE_SLUG,
-      mint: existing.data.mint,
-      accessDuration: Number(ACCESS_DURATION),
-      buyerKeypairPath: path.join(keysDir, "buyer.json"),
-      recipientKeypairPath: path.join(keysDir, "recipient.json"),
-    };
+    // El buyer/recipient/mint ya existen de la corrida anterior.
+    const demoConfig = { owner: devWallet.address };
     writeFileSync(path.join(packageRoot, "demo.config.json"), JSON.stringify(demoConfig, null, 2));
     console.log("\ndemo.config.json is up to date:");
     console.log(demoConfig);
@@ -185,14 +177,7 @@ async function main() {
   });
   await sendInstructions(devWallet, [registerIx]);
 
-  const demoConfig = {
-    owner: devWallet.address,
-    resourceSlug: RESOURCE_SLUG,
-    mint: mint.address,
-    accessDuration: Number(ACCESS_DURATION),
-    buyerKeypairPath: path.join(keysDir, "buyer.json"),
-    recipientKeypairPath: path.join(keysDir, "recipient.json"),
-  };
+  const demoConfig = { owner: devWallet.address };
   writeFileSync(path.join(packageRoot, "demo.config.json"), JSON.stringify(demoConfig, null, 2));
 
   console.log("\nDone. Wrote demo.config.json:");

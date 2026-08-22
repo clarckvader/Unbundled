@@ -97,12 +97,17 @@ van al treasury. Un dashboard que muestre ese número como "ingreso del
 publisher" está inflándolo 2.5%. Decidir si se expone bruto y neto, o si el
 fee se muestra explícito en el UI.
 
-### 8. Sin `close_receipt` / `close_resource`: el rent queda bloqueado para siempre
+### 8. Sin `close_receipt`: el rent del comprador queda bloqueado
 
-Cada `ReceiptPDA` cuesta 0.00182 SOL de rent que paga el comprador y nadie
-puede recuperar. Consecuencia de producto: por debajo de ~$5 de precio el
-overhead de rent es una fracción absurda del ticket. Los ejemplos de precio
-de $0.05 en los wireframes hay que sacarlos.
+`close_resource` ya existe: el owner cierra el `ResourcePDA` y recupera el
+rent. Los `ReceiptPDA` no se cierran con eso — cada uno cuesta 0.00182 SOL
+que paga el comprador y nadie puede recuperar. Consecuencia de producto: por
+debajo de ~$5 de precio el overhead de rent es una fracción absurda del
+ticket. Los ejemplos de precio de $0.05 en los wireframes hay que sacarlos.
+
+Si se re-registra el mismo slug, la dirección del `ResourcePDA` es la misma
+(seeds `owner + slug`) y los recibos viejos siguen siendo válidos para el
+recurso nuevo. No hay `close_receipt` todavía.
 
 ### 9. El recibo no se cachea: un `getAccountInfo` por request
 

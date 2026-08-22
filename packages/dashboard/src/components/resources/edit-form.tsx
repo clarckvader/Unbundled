@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { address } from "@solana/kit";
 import {
+  getCloseResourceInstruction,
   getUpdateResourceInstruction,
   PROTOCOL_FEE_BPS,
   X402_SOLANA_PROGRAM_ADDRESS,
@@ -16,6 +18,7 @@ import {
   asTransactionSigner,
   buildCreateAtaInstruction,
   checkAtasForRecipients,
+  readPublisherOrigin,
   sendWithWallet,
   type TxResult,
 } from "@/lib/solana";
@@ -41,11 +44,13 @@ import {
   isLowPriceWarning,
   toRawAmount,
 } from "@/lib/format";
+import { joinOriginAndPath, pathFromEndpointUrl } from "@/lib/endpoint";
 
 type Props = { resource: ListedResource };
 
 export function EditForm({ resource }: Props) {
   const wallet = useWallet();
+  const router = useRouter();
   const connected = wallet.publicKey?.toBase58();
   const data = resource.data;
   const decimals = USDC_DECIMALS;
@@ -53,7 +58,8 @@ export function EditForm({ resource }: Props) {
 
   const [priceHuman, setPriceHuman] = useState(fromRawAmount(data.price, decimals));
   const [active, setActive] = useState(data.active);
-  const [endpointUrl, setEndpointUrl] = useState(data.endpointUrl);
+  const [origin, setOrigin] = useState<string | null>(null);
+  const [endpointPath, setEndpointPath] = useState("");
   const [perpetual, setPerpetual] = useState(data.accessDuration === 0n);
   const [durationSeconds, setDurationSeconds] = useState(
     data.accessDuration === 0n ? DURATION_PRESETS[1].seconds : Number(data.accessDuration),
@@ -69,6 +75,7 @@ export function EditForm({ resource }: Props) {
   const [creatingAta, setCreatingAta] = useState<string | null>(null);
   const [tx, setTx] = useState<TxResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const refreshAtas = useCallback(async () => {
     const wallets = rows.map((r) => r.wallet).filter(Boolean);
@@ -85,6 +92,36 @@ export function EditForm({ resource }: Props) {
     const t = setTimeout(() => void refreshAtas(), 400);
     return () => clearTimeout(t);
   }, [refreshAtas]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void readPublisherOrigin(data.owner)
+      .then((value) => {
+        if (cancelled) return;
+        setOrigin(value);
+        setEndpointPath(pathFromEndpointUrl(data.endpointUrl, value));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setOrigin(null);
+          setEndpointPath(pathFromEndpointUrl(data.endpointUrl, null));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [data.owner, data.endpointUrl]);
+
+  const previewUrl = useMemo(() => {
+    if (origin && endpointPath.trim()) {
+      try {
+        return joinOriginAndPath(origin, endpointPath);
+      } catch {
+        return "";
+      }
+    }
+    return data.endpointUrl;
+  }, [origin, endpointPath, data.endpointUrl]);
 
   const accessDuration = useMemo(() => {
     if (perpetual) return 0n;
@@ -131,6 +168,44 @@ export function EditForm({ resource }: Props) {
     }
   }
 
+  async function handleDelete() {
+    if (!connected) {
+      toast.error("Connect a wallet first");
+      return;
+    }
+    if (connected !== data.owner) {
+      toast.error("Only the resource owner can delete it");
+      return;
+    }
+    const ok = window.confirm(
+      `Delete “${data.slug}”? This closes the ResourcePDA and returns rent to you. ` +
+        `Existing receipts stay on-chain (buyer rent is not refunded). ` +
+        `If you register this slug again, those receipts still grant access.`,
+    );
+    if (!ok) return;
+
+    setDeleting(true);
+    try {
+      const ix = getCloseResourceInstruction({
+        owner: asTransactionSigner(connected),
+        resource: resource.address,
+      });
+      const result = await sendWithWallet(wallet, [ix], setTx);
+      if (result.phase === "success") {
+        toast.success("Resource deleted");
+        router.push("/resources");
+      } else if (result.phase === "rejected") {
+        toast.message("Signature rejected");
+      } else {
+        toast.error(result.error ?? "Delete failed");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!connected) {
@@ -149,6 +224,16 @@ export function EditForm({ resource }: Props) {
     if (missingAtas.length > 0) {
       toast.error("Create missing ATAs before saving");
       return;
+    }
+
+    let newEndpointUrl = data.endpointUrl;
+    if (origin) {
+      try {
+        newEndpointUrl = joinOriginAndPath(origin, endpointPath || `/${data.slug}`);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Invalid path");
+        return;
+      }
     }
 
     let price: bigint;
@@ -170,7 +255,7 @@ export function EditForm({ resource }: Props) {
           basisPoints: r.basisPoints,
         })),
         newActive: active,
-        newEndpointUrl: endpointUrl.trim(),
+        newEndpointUrl,
         newAccessDuration: accessDuration,
       });
 
@@ -243,16 +328,30 @@ export function EditForm({ resource }: Props) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="endpoint">Endpoint URL</Label>
+            <Label htmlFor="endpoint-path">HTTP path</Label>
             <Input
-              id="endpoint"
-              value={endpointUrl}
-              onChange={(e) => setEndpointUrl(e.target.value)}
+              id="endpoint-path"
+              value={endpointPath}
+              onChange={(e) => setEndpointPath(e.target.value)}
+              placeholder={`/${data.slug}`}
+              className="font-mono"
             />
+            {origin ? (
+              <p className="font-mono text-xs text-muted-foreground break-all">
+                {previewUrl || "Enter a path to preview the full URL"}
+              </p>
+            ) : (
+              <p className="text-xs text-amber-800">
+                Set API origin on{" "}
+                <Link href="/resources" className="underline underline-offset-2">
+                  Resources
+                </Link>{" "}
+                to compose this from origin + path.
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
-              Optional hint for humans. Prefer{" "}
-              <code>/.well-known/unbundled.json</code> + a signed attestation (card on the right)
-              so agents can verify you control the API.
+              Must match the route you mounted with <code>withX402</code>. Hint for the dashboard
+              only.
             </p>
           </div>
 
@@ -310,13 +409,29 @@ export function EditForm({ resource }: Props) {
 
           <TxStatus result={tx} />
 
-          <Button type="submit" size="lg" disabled={submitting}>
+          <Button type="submit" size="lg" disabled={submitting || deleting}>
             {submitting ? "Saving…" : "Save Changes"}
           </Button>
           <p className="text-xs text-muted-foreground">
             You&apos;ll be asked to sign a transaction — nothing changes until you approve it in
             your wallet.
           </p>
+
+          <div className="space-y-2 rounded-md border border-destructive/30 px-3 py-3">
+            <p className="text-sm font-medium">Delete this resource</p>
+            <p className="text-xs text-muted-foreground">
+              Closes the on-chain account and returns rent. Receipts already sold are not closed.
+            </p>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={deleting || submitting || connected !== data.owner}
+              onClick={() => void handleDelete()}
+            >
+              {deleting ? "Deleting…" : "Delete resource"}
+            </Button>
+          </div>
         </div>
 
         <aside className="space-y-4">
@@ -342,7 +457,7 @@ export function EditForm({ resource }: Props) {
           <EndpointAttestation
             slug={data.slug}
             owner={String(data.owner)}
-            endpointUrl={endpointUrl}
+            endpointUrl={previewUrl}
           />
 
           <Card>
@@ -357,9 +472,9 @@ export function EditForm({ resource }: Props) {
               <pre className="overflow-x-auto rounded-md bg-muted p-3 font-mono text-[11px] leading-relaxed">
                 {JSON.stringify(challengePreview, null, 2)}
               </pre>
-              {endpointUrl && (
+              {previewUrl && (
                 <a
-                  href={endpointUrl}
+                  href={previewUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-sm text-primary hover:underline"

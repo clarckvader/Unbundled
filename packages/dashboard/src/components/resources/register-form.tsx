@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { address } from "@solana/kit";
@@ -21,6 +22,7 @@ import {
   asTransactionSigner,
   buildCreateAtaInstruction,
   checkAtasForRecipients,
+  readPublisherOrigin,
   sendWithWallet,
   type TxResult,
 } from "@/lib/solana";
@@ -30,6 +32,7 @@ import {
   isLowPriceWarning,
   toRawAmount,
 } from "@/lib/format";
+import { joinOriginAndPath, normalizeResourcePath } from "@/lib/endpoint";
 
 export function RegisterForm() {
   const wallet = useWallet();
@@ -43,7 +46,9 @@ export function RegisterForm() {
   const [perpetual, setPerpetual] = useState(false);
   const [durationSeconds, setDurationSeconds] = useState(DURATION_PRESETS[1].seconds);
   const [customDuration, setCustomDuration] = useState("");
-  const [endpointUrl, setEndpointUrl] = useState("");
+  const [endpointPath, setEndpointPath] = useState("");
+  const [origin, setOrigin] = useState<string | null>(null);
+  const [originLoading, setOriginLoading] = useState(false);
   const [rows, setRows] = useState<SplitRow[]>([]);
   const [missingAtas, setMissingAtas] = useState<string[]>([]);
   const [creatingAta, setCreatingAta] = useState<string | null>(null);
@@ -55,6 +60,37 @@ export function RegisterForm() {
       setRows([{ wallet: connected, percent: 100 }]);
     }
   }, [connected, rows.length]);
+
+  useEffect(() => {
+    if (!connected) {
+      setOrigin(null);
+      return;
+    }
+    let cancelled = false;
+    setOriginLoading(true);
+    void readPublisherOrigin(connected)
+      .then((value) => {
+        if (!cancelled) setOrigin(value);
+      })
+      .catch(() => {
+        if (!cancelled) setOrigin(null);
+      })
+      .finally(() => {
+        if (!cancelled) setOriginLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [connected]);
+
+  const previewUrl = useMemo(() => {
+    if (!origin || !endpointPath.trim()) return "";
+    try {
+      return joinOriginAndPath(origin, endpointPath);
+    } catch {
+      return "";
+    }
+  }, [origin, endpointPath]);
 
   const mint = mintMode === "usdc" ? getUsdcMint() : customMint.trim();
 
@@ -126,8 +162,22 @@ export function RegisterForm() {
       toast.error("Mint is required");
       return;
     }
-    if (!endpointUrl.startsWith("https://") && !endpointUrl.startsWith("http://")) {
-      toast.error("Endpoint URL must start with https:// (or http:// on localhost)");
+    if (!origin) {
+      toast.error("Set your API origin on-chain first (Resources page)");
+      return;
+    }
+    let path: string;
+    try {
+      path = normalizeResourcePath(endpointPath || `/${slug.trim()}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Invalid path");
+      return;
+    }
+    let endpointUrl: string;
+    try {
+      endpointUrl = joinOriginAndPath(origin, path);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Invalid endpoint");
       return;
     }
 
@@ -203,7 +253,16 @@ export function RegisterForm() {
           id="slug"
           placeholder="e.g. weather-api"
           value={slug}
-          onChange={(e) => setSlug(e.target.value)}
+          onChange={(e) => {
+            const next = e.target.value;
+            setSlug(next);
+            setEndpointPath((prev) => {
+              if (!prev.trim() || prev === `/${slug.trim()}`) {
+                return next.trim() ? `/${next.trim()}` : "";
+              }
+              return prev;
+            });
+          }}
           className="font-mono"
         />
         <p className="text-xs text-muted-foreground">
@@ -298,15 +357,31 @@ export function RegisterForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="endpoint">Endpoint URL</Label>
+        <Label htmlFor="endpoint-path">HTTP path</Label>
         <Input
-          id="endpoint"
-          placeholder="https://api.yourservice.com/v1/..."
-          value={endpointUrl}
-          onChange={(e) => setEndpointUrl(e.target.value)}
+          id="endpoint-path"
+          placeholder={`/${slug.trim() || "weather"}`}
+          value={endpointPath}
+          onChange={(e) => setEndpointPath(e.target.value)}
+          className="font-mono"
         />
+        {originLoading ? (
+          <p className="text-xs text-muted-foreground">Loading on-chain origin…</p>
+        ) : origin ? (
+          <p className="font-mono text-xs text-muted-foreground break-all">
+            Saved as {previewUrl || `${origin}${endpointPath.startsWith("/") ? "" : "/"}${endpointPath || "…"}`}
+          </p>
+        ) : (
+          <p className="text-xs text-amber-800">
+            Set your API origin on the{" "}
+            <Link href="/resources" className="underline underline-offset-2">
+              Resources
+            </Link>{" "}
+            page first. Path is appended to that origin.
+          </p>
+        )}
         <p className="text-xs text-muted-foreground">
-          Where your protected endpoint lives — used by the dashboard to link to it. Metadata only;
+          Must match the Express route you wrapped with <code>withX402</code>. Metadata only —
           Unbundled does not proxy requests.
         </p>
       </div>
@@ -322,7 +397,7 @@ export function RegisterForm() {
 
       <TxStatus result={tx} />
 
-      <Button type="submit" className="w-full" size="lg" disabled={submitting || !connected}>
+      <Button type="submit" className="w-full" size="lg" disabled={submitting || !connected || !origin}>
         {submitting ? "Submitting…" : "Register Resource"}
       </Button>
       <p className="text-center text-xs text-muted-foreground">

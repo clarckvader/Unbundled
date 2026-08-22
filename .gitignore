@@ -38,4 +38,5 @@ claude.md
 # Demo server: generated devnet keypairs + addresses from setup-devnet-demo.ts
 packages/demo-server/keys/
 packages/demo-server/demo.config.json
+packages/demo-server/.env
 unbundled-dashboard-wireframes/

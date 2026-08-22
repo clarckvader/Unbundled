@@ -32,4 +32,8 @@ pub enum ErrorCode {
     InvalidAccessDuration,
     #[msg("Access cannot be renewed: the resource grants perpetual access")]
     AccessNotRenewable,
+    #[msg("origin must be a non-empty http(s) URL without path, query, or fragment")]
+    InvalidOrigin,
+    #[msg("origin must be at most MAX_ORIGIN_LEN bytes")]
+    OriginTooLong,
 }

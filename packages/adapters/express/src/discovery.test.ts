@@ -33,17 +33,30 @@ describe("discovery registration", () => {
     const owner = "8pBa2DGLjumBxgoA5XeW9kzDQEmW3CvLysojwTP5N56w";
     withX402({ resource: "weather-api-v3", owner }, { path: "/weather" });
 
-    type RouteHandler = (req: unknown, res: { json: (body: unknown) => void; setHeader: () => void }) => void;
-    const routes = new Map<string, RouteHandler>();
+    type RouteHandler = (
+      req: unknown,
+      res: {
+        json: (body: unknown) => void;
+        setHeader: () => void;
+        status: (code: number) => { end: () => void };
+      },
+    ) => void;
+    const getRoutes = new Map<string, RouteHandler>();
+    const optionRoutes = new Map<string, RouteHandler>();
     const app = {
       get(path: string, handler: RouteHandler) {
-        routes.set(path, handler);
+        getRoutes.set(path, handler);
+      },
+      options(path: string, handler: RouteHandler) {
+        optionRoutes.set(path, handler);
       },
     };
 
     mountUnbundledDiscovery(app as never, { origin: "http://localhost:3000" });
 
-    const handler = routes.get("/.well-known/unbundled.json");
+    expect(optionRoutes.get("/.well-known/unbundled.json")).toBeTypeOf("function");
+
+    const handler = getRoutes.get("/.well-known/unbundled.json");
     expect(handler).toBeTypeOf("function");
 
     let body: unknown;
@@ -51,6 +64,7 @@ describe("discovery registration", () => {
       {},
       {
         setHeader: () => undefined,
+        status: () => ({ end: () => undefined }),
         json: (value: unknown) => {
           body = value;
         },

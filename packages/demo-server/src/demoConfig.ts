@@ -5,24 +5,26 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = path.join(__dirname, "..", "demo.config.json");
 
-export interface DemoConfig {
+export type DemoConfig = {
+  /** Wallet whose ResourcePDAs this server looks up (must match dashboard Phantom). */
   owner: string;
-  resourceSlug: string;
-  mint: string;
-  /** Segundos de acceso que otorga cada compra/renovación del recurso demo. */
-  accessDuration: number;
-  buyerKeypairPath: string;
-  recipientKeypairPath: string;
-}
+};
 
 export function loadDemoConfig(): DemoConfig {
   try {
-    const raw = readFileSync(CONFIG_PATH, "utf-8");
-    return JSON.parse(raw) as DemoConfig;
-  } catch {
+    const parsed = JSON.parse(readFileSync(CONFIG_PATH, "utf-8")) as Partial<DemoConfig>;
+    const owner = parsed.owner?.trim();
+    if (!owner) {
+      throw new Error(`${CONFIG_PATH} must contain { "owner": "<publisher pubkey>" }.`);
+    }
+    return { owner };
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("must contain")) {
+      throw error;
+    }
     throw new Error(
-      `Missing ${CONFIG_PATH}. Run "pnpm --filter @unbundled/demo-server run setup-devnet-demo" first ` +
-        "to register a demo resource on Devnet and generate this file.",
+      `Missing ${CONFIG_PATH}. Set { "owner": "<your Phantom pubkey>" } ` +
+        "or run setup-devnet-demo to write one.",
     );
   }
 }

@@ -49,12 +49,13 @@ import {
 } from "@20thcenturyboys/unbundled-x402-express";
 
 withX402({ resource, owner }, { path: "/weather" });
-mountUnbundledDiscovery(app, { origin: "https://api.example.com", attestation });
+mountUnbundledDiscovery(app, { origin: "https://api.example.com" });
 // → GET /.well-known/unbundled.json
+// Verify origin against PublisherOriginPDA (register once from dashboard)
 ```
 
 Shared helpers live in `@20thcenturyboys/unbundled-x402-types`
-(`buildAttestationMessage`, `verifyDiscoveryAttestation`).
+(`verifyPublisherBinding`, `fetchPublisherOriginForOwner`, legacy `verifyDiscoveryAttestation`).
 
 
 ## Source

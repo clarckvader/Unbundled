@@ -44,6 +44,10 @@ export const X402_SOLANA_ERROR__ENDPOINT_URL_TOO_LONG = 0x177c; // 6012
 export const X402_SOLANA_ERROR__INVALID_ACCESS_DURATION = 0x177d; // 6013
 /** AccessNotRenewable: Access cannot be renewed: the resource grants perpetual access */
 export const X402_SOLANA_ERROR__ACCESS_NOT_RENEWABLE = 0x177e; // 6014
+/** InvalidOrigin: origin must be a non-empty http(s) URL without path, query, or fragment */
+export const X402_SOLANA_ERROR__INVALID_ORIGIN = 0x177f; // 6015
+/** OriginTooLong: origin must be at most MAX_ORIGIN_LEN bytes */
+export const X402_SOLANA_ERROR__ORIGIN_TOO_LONG = 0x1780; // 6016
 
 export type X402SolanaError =
   | typeof X402_SOLANA_ERROR__ACCESS_NOT_RENEWABLE
@@ -51,12 +55,14 @@ export type X402SolanaError =
   | typeof X402_SOLANA_ERROR__ENDPOINT_URL_TOO_LONG
   | typeof X402_SOLANA_ERROR__INVALID_ACCESS_DURATION
   | typeof X402_SOLANA_ERROR__INVALID_BASIS_POINTS_SUM
+  | typeof X402_SOLANA_ERROR__INVALID_ORIGIN
   | typeof X402_SOLANA_ERROR__INVALID_PRICE
   | typeof X402_SOLANA_ERROR__INVALID_SLUG_LENGTH
   | typeof X402_SOLANA_ERROR__INVALID_TOKEN_ACCOUNT_OWNER
   | typeof X402_SOLANA_ERROR__MINT_MISMATCH
   | typeof X402_SOLANA_ERROR__NO_RECIPIENTS
   | typeof X402_SOLANA_ERROR__NO_UPDATES_PROVIDED
+  | typeof X402_SOLANA_ERROR__ORIGIN_TOO_LONG
   | typeof X402_SOLANA_ERROR__RECIPIENT_ACCOUNTS_MISMATCH
   | typeof X402_SOLANA_ERROR__RESOURCE_INACTIVE
   | typeof X402_SOLANA_ERROR__TOO_MANY_RECIPIENTS
@@ -70,12 +76,14 @@ if (process.env.NODE_ENV !== "production") {
     [X402_SOLANA_ERROR__ENDPOINT_URL_TOO_LONG]: `endpoint_url must be at most MAX_ENDPOINT_URL_LEN bytes`,
     [X402_SOLANA_ERROR__INVALID_ACCESS_DURATION]: `access_duration must be between 0 (perpetual) and MAX_ACCESS_DURATION seconds`,
     [X402_SOLANA_ERROR__INVALID_BASIS_POINTS_SUM]: `Recipient basis points must sum to exactly 10,000`,
+    [X402_SOLANA_ERROR__INVALID_ORIGIN]: `origin must be a non-empty http(s) URL without path, query, or fragment`,
     [X402_SOLANA_ERROR__INVALID_PRICE]: `Price must be greater than zero`,
     [X402_SOLANA_ERROR__INVALID_SLUG_LENGTH]: `Slug must be between 1 and MAX_SLUG_LEN bytes`,
     [X402_SOLANA_ERROR__INVALID_TOKEN_ACCOUNT_OWNER]: `Token account owner does not match the expected wallet`,
     [X402_SOLANA_ERROR__MINT_MISMATCH]: `Token account mint does not match the resource's mint`,
     [X402_SOLANA_ERROR__NO_RECIPIENTS]: `At least one recipient is required`,
     [X402_SOLANA_ERROR__NO_UPDATES_PROVIDED]: `At least one field must be provided to update_resource`,
+    [X402_SOLANA_ERROR__ORIGIN_TOO_LONG]: `origin must be at most MAX_ORIGIN_LEN bytes`,
     [X402_SOLANA_ERROR__RECIPIENT_ACCOUNTS_MISMATCH]: `Number of remaining accounts does not match resource.recipient_count`,
     [X402_SOLANA_ERROR__RESOURCE_INACTIVE]: `Resource is not active`,
     [X402_SOLANA_ERROR__TOO_MANY_RECIPIENTS]: `Too many recipients, maximum is MAX_RECIPIENTS`,

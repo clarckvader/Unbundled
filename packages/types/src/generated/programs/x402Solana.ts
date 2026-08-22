@@ -17,13 +17,19 @@ import {
   type ReadonlyUint8Array,
 } from "@solana/kit";
 import {
+  parseCloseResourceInstruction,
   parsePurchaseResourceInstruction,
+  parseRegisterPublisherOriginInstruction,
   parseRegisterResourceInstruction,
   parseRenewAccessInstruction,
+  parseUpdatePublisherOriginInstruction,
   parseUpdateResourceInstruction,
+  type ParsedCloseResourceInstruction,
   type ParsedPurchaseResourceInstruction,
+  type ParsedRegisterPublisherOriginInstruction,
   type ParsedRegisterResourceInstruction,
   type ParsedRenewAccessInstruction,
+  type ParsedUpdatePublisherOriginInstruction,
   type ParsedUpdateResourceInstruction,
 } from "../instructions/index.js";
 
@@ -31,6 +37,7 @@ export const X402_SOLANA_PROGRAM_ADDRESS =
   "3AxNSzRxMNrdWARCFyCm5Tq2jzYV5KJdMuFSBGVyQACY" as Address<"3AxNSzRxMNrdWARCFyCm5Tq2jzYV5KJdMuFSBGVyQACY">;
 
 export enum X402SolanaAccount {
+  PublisherOriginPDA,
   ReceiptPDA,
   ResourcePDA,
 }
@@ -39,6 +46,17 @@ export function identifyX402SolanaAccount(
   account: { data: ReadonlyUint8Array } | ReadonlyUint8Array,
 ): X402SolanaAccount {
   const data = "data" in account ? account.data : account;
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([185, 51, 12, 13, 144, 70, 229, 148]),
+      ),
+      0,
+    )
+  ) {
+    return X402SolanaAccount.PublisherOriginPDA;
+  }
   if (
     containsBytes(
       data,
@@ -67,9 +85,12 @@ export function identifyX402SolanaAccount(
 }
 
 export enum X402SolanaInstruction {
+  CloseResource,
   PurchaseResource,
+  RegisterPublisherOrigin,
   RegisterResource,
   RenewAccess,
+  UpdatePublisherOrigin,
   UpdateResource,
 }
 
@@ -81,12 +102,34 @@ export function identifyX402SolanaInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([124, 213, 147, 66, 133, 230, 67, 224]),
+      ),
+      0,
+    )
+  ) {
+    return X402SolanaInstruction.CloseResource;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([101, 212, 131, 176, 109, 68, 169, 8]),
       ),
       0,
     )
   ) {
     return X402SolanaInstruction.PurchaseResource;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([140, 250, 169, 228, 250, 217, 144, 42]),
+      ),
+      0,
+    )
+  ) {
+    return X402SolanaInstruction.RegisterPublisherOrigin;
   }
   if (
     containsBytes(
@@ -114,6 +157,17 @@ export function identifyX402SolanaInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([146, 224, 177, 32, 70, 42, 128, 17]),
+      ),
+      0,
+    )
+  ) {
+    return X402SolanaInstruction.UpdatePublisherOrigin;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([240, 208, 156, 86, 230, 216, 1, 100]),
       ),
       0,
@@ -130,14 +184,23 @@ export type ParsedX402SolanaInstruction<
   TProgram extends string = "3AxNSzRxMNrdWARCFyCm5Tq2jzYV5KJdMuFSBGVyQACY",
 > =
   | ({
+      instructionType: X402SolanaInstruction.CloseResource;
+    } & ParsedCloseResourceInstruction<TProgram>)
+  | ({
       instructionType: X402SolanaInstruction.PurchaseResource;
     } & ParsedPurchaseResourceInstruction<TProgram>)
+  | ({
+      instructionType: X402SolanaInstruction.RegisterPublisherOrigin;
+    } & ParsedRegisterPublisherOriginInstruction<TProgram>)
   | ({
       instructionType: X402SolanaInstruction.RegisterResource;
     } & ParsedRegisterResourceInstruction<TProgram>)
   | ({
       instructionType: X402SolanaInstruction.RenewAccess;
     } & ParsedRenewAccessInstruction<TProgram>)
+  | ({
+      instructionType: X402SolanaInstruction.UpdatePublisherOrigin;
+    } & ParsedUpdatePublisherOriginInstruction<TProgram>)
   | ({
       instructionType: X402SolanaInstruction.UpdateResource;
     } & ParsedUpdateResourceInstruction<TProgram>);
@@ -147,11 +210,25 @@ export function parseX402SolanaInstruction<TProgram extends string>(
 ): ParsedX402SolanaInstruction<TProgram> {
   const instructionType = identifyX402SolanaInstruction(instruction);
   switch (instructionType) {
+    case X402SolanaInstruction.CloseResource: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: X402SolanaInstruction.CloseResource,
+        ...parseCloseResourceInstruction(instruction),
+      };
+    }
     case X402SolanaInstruction.PurchaseResource: {
       assertIsInstructionWithAccounts(instruction);
       return {
         instructionType: X402SolanaInstruction.PurchaseResource,
         ...parsePurchaseResourceInstruction(instruction),
+      };
+    }
+    case X402SolanaInstruction.RegisterPublisherOrigin: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: X402SolanaInstruction.RegisterPublisherOrigin,
+        ...parseRegisterPublisherOriginInstruction(instruction),
       };
     }
     case X402SolanaInstruction.RegisterResource: {
@@ -166,6 +243,13 @@ export function parseX402SolanaInstruction<TProgram extends string>(
       return {
         instructionType: X402SolanaInstruction.RenewAccess,
         ...parseRenewAccessInstruction(instruction),
+      };
+    }
+    case X402SolanaInstruction.UpdatePublisherOrigin: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: X402SolanaInstruction.UpdatePublisherOrigin,
+        ...parseUpdatePublisherOriginInstruction(instruction),
       };
     }
     case X402SolanaInstruction.UpdateResource: {

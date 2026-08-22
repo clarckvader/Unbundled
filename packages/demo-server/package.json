@@ -12,12 +12,13 @@
     "pay-and-fetch": "tsx scripts/pay-and-fetch.ts"
   },
   "dependencies": {
-    "@20thcenturyboys/unbundled-x402-express": "workspace:*",
     "@20thcenturyboys/unbundled-x402-core": "workspace:*",
+    "@20thcenturyboys/unbundled-x402-express": "workspace:*",
     "@20thcenturyboys/unbundled-x402-types": "workspace:*",
     "@solana-program/system": "^0.13.0",
     "@solana-program/token": "^0.15.0",
     "@solana/kit": "^7.0.0",
+    "dotenv": "^16.6.1",
     "express": "^5.0.0",
     "swagger-ui-express": "^5.0.1"
   },

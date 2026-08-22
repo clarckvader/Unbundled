@@ -1,6 +1,7 @@
 pub mod constants;
 pub mod error;
 pub mod instructions;
+pub mod origin;
 pub mod payment;
 pub mod state;
 
@@ -62,5 +63,23 @@ pub mod x402_solana {
 
     pub fn renew_access<'info>(ctx: Context<'info, RenewAccess<'info>>) -> Result<()> {
         renew_access::handler(ctx)
+    }
+
+    pub fn register_publisher_origin(
+        ctx: Context<RegisterPublisherOrigin>,
+        origin: String,
+    ) -> Result<()> {
+        register_publisher_origin::handler(ctx, origin)
+    }
+
+    pub fn update_publisher_origin(
+        ctx: Context<UpdatePublisherOrigin>,
+        origin: String,
+    ) -> Result<()> {
+        update_publisher_origin::handler(ctx, origin)
+    }
+
+    pub fn close_resource(ctx: Context<CloseResource>) -> Result<()> {
+        close_resource::handler(ctx)
     }
 }

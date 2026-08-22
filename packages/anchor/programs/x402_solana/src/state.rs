@@ -11,6 +11,22 @@ pub struct Recipient {
     pub basis_points: u16,
 }
 
+/// PDA por publisher: origin canonical de su API (sin path). El owner firma la tx
+/// de register/update — eso es la attestation on-chain (no hace falta ed25519 extra).
+///
+/// IMPORTANTE: `owner` en offset 8 por si en el futuro se descubre vía memcmp.
+#[account]
+#[derive(InitSpace)]
+pub struct PublisherOriginPDA {
+    pub owner: Pubkey,
+    #[max_len(crate::constants::MAX_ORIGIN_LEN)]
+    pub origin: String,
+    pub updated_at: i64,
+    pub bump: u8,
+    pub version: u8,
+    pub reserved: [u8; crate::constants::PUBLISHER_ORIGIN_RESERVED_BYTES],
+}
+
 /// IMPORTANTE: `owner` tiene que seguir siendo el primer campo (offset 8, justo
 /// después del discriminador). El dashboard descubre los recursos de un publisher
 /// con `getProgramAccounts` + `memcmp` en offset 8; meter cualquier campo antes

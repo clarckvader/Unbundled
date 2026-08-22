@@ -11,8 +11,9 @@ export type MountUnbundledDiscoveryOptions = {
   origin: string;
   programId?: string;
   /**
-   * Optional owner signature over the canonical attestation message.
-   * Typically loaded from env after signing in the dashboard.
+   * @deprecated Legacy off-chain attestation (ed25519 in discovery JSON).
+   * Prefer on-chain `PublisherOriginPDA` — register origin once from the dashboard.
+   * Still accepted when no PDA exists (transition period).
    */
   attestation?: {
     owner: string;
@@ -22,6 +23,17 @@ export type MountUnbundledDiscoveryOptions = {
   };
 };
 
+function setDiscoveryCors(res: Response): void {
+  // Dashboard (and agents) fetch this cross-origin; free ngrok also needs a
+  // custom skip-interstitial header which triggers an OPTIONS preflight.
+  res.setHeader("access-control-allow-origin", "*");
+  res.setHeader("access-control-allow-methods", "GET, OPTIONS");
+  res.setHeader(
+    "access-control-allow-headers",
+    "accept, content-type, ngrok-skip-browser-warning",
+  );
+}
+
 /**
  * Serves `GET /.well-known/unbundled.json` listing resources registered via
  * `withX402(..., { path })` or `registerResourceForDiscovery`.
@@ -30,6 +42,11 @@ export function mountUnbundledDiscovery(
   app: Express,
   options: MountUnbundledDiscoveryOptions,
 ): void {
+  app.options(UNBUNDLED_DISCOVERY_PATH, (_req: Request, res: Response) => {
+    setDiscoveryCors(res);
+    res.status(204).end();
+  });
+
   app.get(UNBUNDLED_DISCOVERY_PATH, (_req: Request, res: Response) => {
     const resources = listDiscoveryResources();
     let attestation: Omit<DiscoveryAttestation, "message"> & { message?: string } | undefined;
@@ -49,9 +66,8 @@ export function mountUnbundledDiscovery(
       attestation,
     });
 
-    // Dashboard (and agents) may fetch this cross-origin.
-    res.setHeader("access-control-allow-origin", "*");
-    res.setHeader("cache-control", "public, max-age=30");
+    setDiscoveryCors(res);
+    res.setHeader("cache-control", "no-store");
     res.json(doc);
   });
 }

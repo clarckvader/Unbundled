@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,17 +25,7 @@ const packageRoot = path.join(__dirname, "..");
 const PORT = Number(process.env.PORT ?? 3000);
 const BASE_URL = `http://localhost:${PORT}`;
 
-interface DemoConfig {
-  owner: string;
-  resourceSlug: string;
-  mint: string;
-  accessDuration: number;
-  buyerKeypairPath: string;
-}
-
-function loadDemoConfig(): DemoConfig {
-  return JSON.parse(readFileSync(path.join(packageRoot, "demo.config.json"), "utf-8"));
-}
+import { loadDemoConfig } from "../src/demoConfig.js";
 
 async function get(paymentHeader?: string) {
   const response = await fetch(
@@ -50,13 +41,15 @@ function logResponse(indent: string, result: { status: number; body: unknown }) 
 }
 
 async function main() {
-  const demoConfig = loadDemoConfig();
-  const buyerBytes = new Uint8Array(JSON.parse(readFileSync(demoConfig.buyerKeypairPath, "utf-8")));
+  const { owner } = loadDemoConfig();
+  const buyerPath = path.join(packageRoot, "keys", "buyer.json");
+  const slug = "weather-api-v3";
+  const buyerBytes = new Uint8Array(JSON.parse(readFileSync(buyerPath, "utf-8")));
   const buyer = await createKeyPairSignerFromBytes(buyerBytes);
 
   const [resourceAddress] = await findResourcePda({
-    owner: address(demoConfig.owner),
-    slug: demoConfig.resourceSlug,
+    owner: address(owner),
+    slug,
   });
   const resource = await fetchResourcePDA(rpc, resourceAddress);
 
@@ -115,10 +108,11 @@ async function main() {
   logResponse("      ", await get(paymentHeader));
 
   const graceSeconds = Number(process.env.DEMO_GRACE_SECONDS ?? 0);
-  const waitSeconds = demoConfig.accessDuration + graceSeconds + 5;
+  const accessDuration = Number(resource.data.accessDuration);
+  const waitSeconds = accessDuration + graceSeconds + 5;
   console.log(
     `[4/6] Esperando ${waitSeconds}s a que venza el acceso ` +
-      `(access_duration=${demoConfig.accessDuration}s)...`,
+      `(access_duration=${accessDuration}s)...`,
   );
   await sleep(waitSeconds * 1000);
   const expired = await get(paymentHeader);

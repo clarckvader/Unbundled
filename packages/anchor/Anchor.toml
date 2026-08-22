@@ -16,6 +16,6 @@ cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]
-test = "cargo test"
+test = "sh -c 'cd programs/x402_solana && cargo build-sbf --sbf-out-dir ../../target/deploy && cd ../.. && cargo test'"
 
 [hooks]

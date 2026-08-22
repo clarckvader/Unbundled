@@ -6,5 +6,6 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from "./publisherOriginPDA.js";
 export * from "./receiptPDA.js";
 export * from "./resourcePDA.js";

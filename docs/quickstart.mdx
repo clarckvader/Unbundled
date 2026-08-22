@@ -59,23 +59,12 @@ app.get(
 
 mountUnbundledDiscovery(app, {
   origin: process.env.PUBLIC_ORIGIN ?? "http://localhost:3000",
-  // After signing in the dashboard, set:
-  // UNBUNDLED_ATTESTATION_SIGNATURE / UNBUNDLED_ATTESTATION_SIGNED_AT
-  attestation:
-    process.env.UNBUNDLED_ATTESTATION_SIGNATURE &&
-    process.env.UNBUNDLED_ATTESTATION_SIGNED_AT
-      ? {
-          owner,
-          signature: process.env.UNBUNDLED_ATTESTATION_SIGNATURE,
-          signedAt: Number(process.env.UNBUNDLED_ATTESTATION_SIGNED_AT),
-        }
-      : undefined,
 });
 
 app.listen(3000);
 ```
 
-Agents (and the dashboard) can then `GET {origin}/.well-known/unbundled.json` to learn which slugs/paths you serve. With an attestation, they can prove the document was signed by the on-chain `owner`.
+Register your API origin once on-chain from the dashboard (**Resources → API origin**). Agents (and the dashboard) then `GET {origin}/.well-known/unbundled.json` and verify the document’s `origin` against your `PublisherOriginPDA`. Adding routes only requires new `withX402(..., { path })` handlers — no re-signing or env paste.
 
 ## 4. What the agent sees
 

@@ -15,7 +15,7 @@ use solana_keypair::Keypair;
 use solana_message::{Message, VersionedMessage};
 use solana_signer::Signer;
 use solana_transaction::versioned::VersionedTransaction;
-use x402_solana::{RecipientInput, PERPETUAL_ACCESS, RECEIPT_SEED, RESOURCE_SEED};
+use x402_solana::{RecipientInput, PERPETUAL_ACCESS, PUBLISHER_ORIGIN_SEED, RECEIPT_SEED, RESOURCE_SEED};
 
 pub const TOKEN_PROGRAM_ID: Pubkey = anchor_spl::token::ID;
 
@@ -231,4 +231,46 @@ pub fn advance_clock(svm: &mut LiteSVM, seconds: i64) {
     let mut clock = svm.get_sysvar::<Clock>();
     clock.unix_timestamp += seconds;
     svm.set_sysvar(&clock);
+}
+
+pub fn publisher_origin_pda(owner: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[PUBLISHER_ORIGIN_SEED, owner.as_ref()], &x402_solana::id()).0
+}
+
+pub fn register_publisher_origin(svm: &mut LiteSVM, owner: &Keypair, origin: String) -> Pubkey {
+    let program_id = x402_solana::id();
+    let pda = publisher_origin_pda(&owner.pubkey());
+
+    let ix = Instruction::new_with_bytes(
+        program_id,
+        &x402_solana::instruction::RegisterPublisherOrigin { origin }.data(),
+        x402_solana::accounts::RegisterPublisherOrigin {
+            owner: owner.pubkey(),
+            publisher_origin: pda,
+            system_program: anchor_lang::solana_program::system_program::ID,
+        }
+        .to_account_metas(None),
+    );
+
+    send_ix(svm, ix, owner, &[]).expect("register_publisher_origin should succeed");
+    pda
+}
+
+pub fn update_publisher_origin(
+    svm: &mut LiteSVM,
+    owner: &Keypair,
+    publisher_origin: Pubkey,
+    origin: String,
+) -> Result<litesvm::types::TransactionMetadata, litesvm::types::FailedTransactionMetadata> {
+    let ix = Instruction::new_with_bytes(
+        x402_solana::id(),
+        &x402_solana::instruction::UpdatePublisherOrigin { origin }.data(),
+        x402_solana::accounts::UpdatePublisherOrigin {
+            owner: owner.pubkey(),
+            publisher_origin,
+        }
+        .to_account_metas(None),
+    );
+
+    send_ix(svm, ix, owner, &[])
 }
